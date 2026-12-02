@@ -19,7 +19,7 @@ class Foo:
     def attr(self) -> list[str]:
         raise NotImplementedError
 
-    @cached_property  # type: ignore[misc]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+    @cached_property  # type: ignore[misc]  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]  # zuban: ignore[call-arg]
     def attr2(self, arg2: str) -> list[str]:  # pyrefly: ignore[bad-function-definition]
         raise NotImplementedError
 
@@ -31,7 +31,7 @@ f.attr.func  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAcce
 
 # May be overridden by @property
 class Bar(Foo):
-    @property
+    @property  # zuban: ignore[misc]
     @override
     def attr(self) -> list[str]:  # pyright: ignore[reportIncompatibleVariableOverride]  # ty: ignore[incompatible-property-override]
         raise NotImplementedError

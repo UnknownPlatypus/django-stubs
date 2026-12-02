@@ -108,7 +108,7 @@ class AnotherModel(models.Model):
 
 
 admin.site.register(FullAdminModel, FullModelAdmin)
-admin.site.register(AnotherModel, FullModelAdmin)  # type: ignore[misc] # pyrefly: ignore[bad-argument-type]  # ty: ignore[invalid-argument-type] # pyright:ignore[reportArgumentType]
+admin.site.register(AnotherModel, FullModelAdmin)  # type: ignore[misc] # pyrefly: ignore[bad-argument-type]  # ty: ignore[invalid-argument-type] # pyright:ignore[reportArgumentType]  # zuban: ignore[arg-type]
 
 
 # This admin is here to make sure we're not running into a mypy issue which is
@@ -117,7 +117,7 @@ admin.site.register(AnotherModel, FullModelAdmin)  # type: ignore[misc] # pyrefl
 # replaced by a simpler Sequence type.
 # https://github.com/python/mypy/issues/8921
 class FieldsetWorkaroundAdmin(admin.ModelAdmin[Any]):
-    fieldsets = (
+    fieldsets = (  # zuban: ignore[assignment]
         (
             None,
             {
@@ -140,15 +140,15 @@ class MissingFieldsetFieldsAdmin(admin.ModelAdmin[Any]):
 
 
 class InvalidRadioFieldsValueAdmin(admin.ModelAdmin[Any]):
-    radio_fields = {"some_field": 0}  # type: ignore[dict-item]  # pyright: ignore[reportAssignmentType]  # pyrefly: ignore[bad-assignment]  # ty: ignore[invalid-assignment]
+    radio_fields = {"some_field": 0}  # type: ignore[dict-item]  # pyright: ignore[reportAssignmentType]  # pyrefly: ignore[bad-assignment]  # ty: ignore[invalid-assignment]  # zuban: ignore[assignment]
 
 
 class InvalidRadioFieldsKeyAdmin(admin.ModelAdmin[Any]):
-    radio_fields = {1: admin.VERTICAL}  # type: ignore[dict-item]  # pyright: ignore[reportAssignmentType]  # pyrefly: ignore[bad-assignment]  # ty: ignore[invalid-assignment]
+    radio_fields = {1: admin.VERTICAL}  # type: ignore[dict-item]  # pyright: ignore[reportAssignmentType]  # pyrefly: ignore[bad-assignment]  # ty: ignore[invalid-assignment]  # zuban: ignore[assignment]
 
 
 class InvalidFormfieldOverridesAdmin(admin.ModelAdmin[Any]):
-    formfield_overrides = {  # ty: ignore[invalid-assignment]
+    formfield_overrides = {  # ty: ignore[invalid-assignment]  # zuban: ignore[assignment]
         "not a field": {  # type: ignore[dict-item]  # pyright: ignore[reportAssignmentType]  # pyrefly: ignore[bad-assignment]
             "widget": Textarea,
         }
@@ -163,7 +163,7 @@ def invalid_action(modeladmin: None) -> None:
 
 
 class InvalidActionSignatureAdmin(admin.ModelAdmin[InvalidActionSignatureModel]):
-    actions = [invalid_action]  # type: ignore[list-item]  # pyright: ignore[reportAssignmentType]  # pyrefly: ignore[bad-assignment]  # ty: ignore[invalid-assignment]
+    actions = [invalid_action]  # type: ignore[list-item]  # pyright: ignore[reportAssignmentType]  # pyrefly: ignore[bad-assignment]  # ty: ignore[invalid-assignment]  # zuban: ignore[assignment]
 
 
 class InvalidGenericModel(models.Model):

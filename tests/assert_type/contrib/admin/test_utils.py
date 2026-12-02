@@ -51,7 +51,7 @@ class PersonFieldsetListAdmin(admin.ModelAdmin[Person]):
 
 
 class PersonFieldsetTupleAdmin(admin.ModelAdmin[Person]):
-    fieldsets = (
+    fieldsets = (  # zuban: ignore[assignment]
         (
             "Personal Details",
             {

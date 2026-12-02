@@ -28,7 +28,7 @@ def overridden_flags_keep_their_declared_type() -> None:
     # pyright and pyrefly reject the override above, ty accepts it silently
     # on purpose: https://github.com/astral-sh/ty/issues/4977.
     # All three keep `AbstractUser`'s non-null field type
-    assert_type(NullableActiveUser().is_active, bool | None)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]
+    assert_type(NullableActiveUser().is_active, bool | None)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
     assert_type(PropertyStaffUser().is_staff, Literal[True])
 
 
@@ -53,7 +53,7 @@ def abstract_user_subclass_flags_are_bool() -> None:
 
 def abstract_base_user_with_permissions_mixin_flags_are_bool() -> None:
     user = MyBaseUser()
-    assert_type(user.is_active, bool)
+    assert_type(user.is_active, bool)  # zuban: ignore[misc]
     assert_type(user.is_superuser, bool)
 
 

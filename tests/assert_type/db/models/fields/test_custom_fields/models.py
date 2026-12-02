@@ -51,7 +51,7 @@ class User(models.Model):
 
 def test_custom_model_fields_with_generic_type() -> None:
     user = User()
-    assert_type(user.id, int)
+    assert_type(user.id, int)  # zuban: ignore[misc]
     assert_type(user.my_custom_field1, CustomFieldValue)
     assert_type(user.my_custom_field2, CustomFieldValue)
     assert_type(user.my_custom_field3, bool)
@@ -100,11 +100,11 @@ class NullableUser(models.Model):
 
 def custom_fields_with_null_true() -> None:
     user = NullableUser()
-    assert_type(user.my_custom_field5, CustomFieldValue | None)  # type: ignore[assert-type]  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]
-    assert_type(user.my_custom_field6, CustomFieldValue | None)  # type: ignore[assert-type]  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]
-    assert_type(user.my_custom_field7, bool | None)  # type: ignore[assert-type]  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]
-    assert_type(user.my_custom_field8, CustomFieldValue | None)  # type: ignore[assert-type]  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]
-    assert_type(user.my_custom_field9, CustomFieldValue | None)  # type: ignore[assert-type]  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]
+    assert_type(user.my_custom_field5, CustomFieldValue | None)  # type: ignore[assert-type]  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
+    assert_type(user.my_custom_field6, CustomFieldValue | None)  # type: ignore[assert-type]  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
+    assert_type(user.my_custom_field7, bool | None)  # type: ignore[assert-type]  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
+    assert_type(user.my_custom_field8, CustomFieldValue | None)  # type: ignore[assert-type]  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
+    assert_type(user.my_custom_field9, CustomFieldValue | None)  # type: ignore[assert-type]  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
     assert_type(user.my_custom_field12, CustomFieldValue | None)
     assert_type(user.my_custom_field13, CustomFieldValue | None)
     assert_type(user.my_custom_field14, bool | None)
@@ -128,7 +128,7 @@ class ConcreteNull(models.Model):
 def concrete_custom_field_null_requires_optional_get_type() -> None:
     instance = ConcreteNull()
     assert_type(instance.ok, str)
-    assert_type(instance.bad, str | None)  # type: ignore[assert-type]  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]
+    assert_type(instance.bad, str | None)  # type: ignore[assert-type]  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
     assert_type(instance.already_optional, str | None)
 
 
@@ -155,7 +155,7 @@ def custom_fields_with_any_type_args() -> None:
     assert_type(user.my_custom_field_any1, Any)
     assert_type(user.my_custom_field_any2, Any)
     # A bare subclass is pinned to its parent's type arguments, only the plugin folds `None` in
-    assert_type(user.my_custom_field_any3, Any | None)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]  # pyrefly: ignore[assert-type]
+    assert_type(user.my_custom_field_any3, Any | None)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]  # pyrefly: ignore[assert-type]  # zuban: ignore[misc]
     assert_type(user.my_custom_field_any4, Any)
 
 
@@ -182,7 +182,7 @@ def test_custom_field_subclassing_an_alias() -> None:
     user = AliasUser()
     assert_type(user.text, str)
     # A bare subclass is pinned to its parent's non-null defaults, only the plugin can widen it
-    assert_type(user.nullable_text, str | None)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]  # pyrefly: ignore[assert-type]
+    assert_type(user.nullable_text, str | None)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]  # pyrefly: ignore[assert-type]  # zuban: ignore[misc]
     assert_type(user.flag, bool)
 
 

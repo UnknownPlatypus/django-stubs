@@ -45,8 +45,8 @@ def class_reference_with_null_true_is_optional() -> None:
 def lazy_reference_is_only_resolved_by_django_aware_checkers() -> None:
     # TODO: missing Django support in pyright and ty, a lazy reference reads `Any` there.
     # See https://github.com/typeddjango/django-stubs/issues/579 and https://github.com/astral-sh/ty/issues/1018.
-    assert_type(Book().sequel, Book | None)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]
-    assert_type(Profile().best_book, Book)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]
+    assert_type(Book().sequel, Book | None)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
+    assert_type(Profile().best_book, Book)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
 
 
 def non_literal_null_is_deprecated(flag: bool) -> None:
@@ -60,9 +60,11 @@ def single_type_arg_is_also_the_get_type(fk: models.ForeignKey[Author], book: Bo
 
 class Annotated(models.Model):
     # pyrefly and ty accept the mismatch, ty on purpose: https://github.com/astral-sh/ty/issues/4977
-    author: models.ForeignKey[Author] = models.ForeignKey(Author, on_delete=models.SET_NULL, null=True)  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
-    profile: models.OneToOneField[Author] = models.OneToOneField(Author, on_delete=models.SET_NULL, null=True)  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]
-    editor: models.ForeignKey[Author | None] = models.ForeignKey(Author, on_delete=models.SET_NULL, null=True)
+    author: models.ForeignKey[Author] = models.ForeignKey(Author, on_delete=models.SET_NULL, null=True)  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]  # zuban: ignore[arg-type]
+    profile: models.OneToOneField[Author] = models.OneToOneField(Author, on_delete=models.SET_NULL, null=True)  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]  # zuban: ignore[arg-type]
+    editor: models.ForeignKey[Author | None] = models.ForeignKey(  # zuban: ignore[arg-type]
+        Author, on_delete=models.SET_NULL, null=True
+    )
 
 
 def annotation_matching_the_call_is_kept() -> None:

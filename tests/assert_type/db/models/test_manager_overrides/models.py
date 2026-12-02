@@ -20,7 +20,7 @@ class ArticleManager(models.Manager):  # pyright: ignore[reportMissingTypeArgume
     # Only mypy checks the override against `_T`, the other type checkers treat it as unknown.
     @override
     def create(self, **kwargs: Any) -> Article:  # type: ignore[override]
-        return super().create(**kwargs)  # type: ignore[return-value]  # pyright: ignore[reportUnknownVariableType]
+        return super().create(**kwargs)  # type: ignore[return-value]  # pyright: ignore[reportUnknownVariableType]  # zuban: ignore[no-any-return]
 
 
 class Article(models.Model):

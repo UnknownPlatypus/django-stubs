@@ -19,7 +19,7 @@ class Article(models.Model):
 def init_accepts_name_and_custom_attname() -> None:
     article = Article(body="hello")
     assert_type(article.body, str)
-    assert_type(article.body_zlib, str)  # pyright: ignore[reportAssertTypeFailure, reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[assert-type, missing-attribute]  # ty: ignore[type-assertion-failure, missing-attribute]
+    assert_type(article.body_zlib, str)  # pyright: ignore[reportAssertTypeFailure, reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[assert-type, missing-attribute]  # ty: ignore[type-assertion-failure, missing-attribute]  # zuban: ignore[attr-defined, misc]
     Article(body_zlib="hello")
     Article(body=b"hello")  # type: ignore[misc]
 

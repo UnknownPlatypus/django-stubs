@@ -12,10 +12,11 @@ This package contains [type stubs](https://www.python.org/dev/peps/pep-0561/) an
 - pyright: basic support, checked in CI
 - pyrefly: basic support, checked in CI
 - ty: basic support, checked in CI
+- zuban: basic support, checked in CI
 
 ## Installation
 
-### ty, pyrefly, pyright
+### ty, pyrefly, pyright, zuban
 
 ```bash
 pip install django-stubs

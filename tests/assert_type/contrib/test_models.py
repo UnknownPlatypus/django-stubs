@@ -15,7 +15,7 @@ from django.contrib.sites.models import Site
 def log_entry_fields_are_inferred() -> None:
     entry = LogEntry()
     assert_type(entry.action_time, datetime)
-    assert_type(entry.user, User)  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]
+    assert_type(entry.user, User)  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
     assert_type(entry.content_type, ContentType | None)
     assert_type(entry.object_id, str | None)
     assert_type(entry.object_repr, str)

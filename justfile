@@ -51,12 +51,17 @@ pyrefly *files="tests/assert_type":
 ty *files="tests/assert_type":
     uv run ty check {{ files }}
 
+# Run zuban on test cases (default), or on the given files
+[group('typecheck')]
+zuban *files="tests/assert_type":
+    uv run zuban check {{ files }}
+
 # Run all typecheckers on test cases (default), or on the given files
 [group('typecheck')]
 typecheck-all *files="tests/assert_type":
     #!/usr/bin/env bash
     failed=()
-    for checker in pyrefly ty pyright mypy; do
+    for checker in pyrefly ty zuban pyright mypy; do
         printf '=================================== %s ===================================\n' "$checker"
         just "$checker" {{ files }} || failed+=("$checker")
     done

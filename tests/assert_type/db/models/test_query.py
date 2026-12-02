@@ -55,7 +55,7 @@ def test_in_operator(
 
 
 def test_class_getitem_returns_the_class(qs_class: type[QuerySet[Model]]) -> None:
-    assert_type(qs_class.__class_getitem__(Model), type[QuerySet[Model]])
+    assert_type(qs_class.__class_getitem__(Model), type[QuerySet[Model]])  # zuban: ignore[misc]
 
 
 def prefetch_related_keeps_the_queryset_type(groups: QuerySet[Group], perms: QuerySet[Permission]) -> None:

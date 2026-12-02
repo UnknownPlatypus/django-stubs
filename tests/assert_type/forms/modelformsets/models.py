@@ -27,7 +27,7 @@ def test_form_parameter_defaults_to_model_form() -> None:
     explicit: BaseModelFormSet[Author, AuthorForm] = BaseModelFormSet()
     # `ty` doesn't substitute `_M` in the default yet, it infers `list[ModelForm[Unknown]]`.
     assert_type(implicit.saved_forms, "list[ModelForm[Author]]")
-    assert_type(explicit.saved_forms, "list[AuthorForm]")
+    assert_type(explicit.saved_forms, "list[AuthorForm]")  # zuban: ignore[misc, name-defined]
 
 
 def test_inline_form_parameter_defaults_to_model_form(

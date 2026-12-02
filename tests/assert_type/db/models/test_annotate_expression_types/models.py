@@ -27,9 +27,9 @@ def output_field_decides_the_attribute_type() -> None:
         latest=Max("books__published", output_field=DateTimeField()),
         null_total=Sum("books__price", output_field=IntegerField(null=True)),
     ).get()
-    assert_type(author.total, int | None)  # pyright: ignore[reportAssertTypeFailure, reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[assert-type]  # ty: ignore[missing-attribute, type-assertion-failure]
-    assert_type(author.latest, datetime.datetime | None)  # pyright: ignore[reportAssertTypeFailure, reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[assert-type]  # ty: ignore[missing-attribute, type-assertion-failure]
-    assert_type(author.null_total, int | None)  # pyright: ignore[reportAssertTypeFailure, reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[assert-type]  # ty: ignore[missing-attribute, type-assertion-failure]
+    assert_type(author.total, int | None)  # pyright: ignore[reportAssertTypeFailure, reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[assert-type]  # ty: ignore[missing-attribute, type-assertion-failure]  # zuban: ignore[attr-defined, misc]
+    assert_type(author.latest, datetime.datetime | None)  # pyright: ignore[reportAssertTypeFailure, reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[assert-type]  # ty: ignore[missing-attribute, type-assertion-failure]  # zuban: ignore[attr-defined, misc]
+    assert_type(author.null_total, int | None)  # pyright: ignore[reportAssertTypeFailure, reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[assert-type]  # ty: ignore[missing-attribute, type-assertion-failure]  # zuban: ignore[attr-defined, misc]
 
 
 def default_makes_the_attribute_non_nullable() -> None:
@@ -38,7 +38,7 @@ def default_makes_the_attribute_non_nullable() -> None:
         explicit_none=Sum("books__price", output_field=IntegerField(), default=None),
         null_total=Sum("books__price", output_field=IntegerField(null=True), default=0),
     ).get()
-    assert_type(author.total, int)  # pyright: ignore[reportAssertTypeFailure, reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[assert-type]  # ty: ignore[missing-attribute, type-assertion-failure]
-    assert_type(author.explicit_none, int | None)  # pyright: ignore[reportAssertTypeFailure, reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[assert-type]  # ty: ignore[missing-attribute, type-assertion-failure]
+    assert_type(author.total, int)  # pyright: ignore[reportAssertTypeFailure, reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[assert-type]  # ty: ignore[missing-attribute, type-assertion-failure]  # zuban: ignore[attr-defined, misc]
+    assert_type(author.explicit_none, int | None)  # pyright: ignore[reportAssertTypeFailure, reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[assert-type]  # ty: ignore[missing-attribute, type-assertion-failure]  # zuban: ignore[attr-defined, misc]
     # a nullable output field stays nullable
-    assert_type(author.null_total, int | None)  # pyright: ignore[reportAssertTypeFailure, reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[assert-type]  # ty: ignore[missing-attribute, type-assertion-failure]
+    assert_type(author.null_total, int | None)  # pyright: ignore[reportAssertTypeFailure, reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[assert-type]  # ty: ignore[missing-attribute, type-assertion-failure]  # zuban: ignore[attr-defined, misc]

@@ -66,15 +66,15 @@ def related_manager_call_switches_to_the_named_manager(related: RelatedManager[B
 
 
 def manager_methods_return_the_declared_queryset_type_param() -> None:
-    assert_type(Blog.objects, BlogManager)
-    assert_type(Blog.objects.get_queryset(), BlogQuerySet)
-    assert_type(Blog.objects.all(), BlogQuerySet)
-    assert_type(Blog.objects.filter(), BlogQuerySet)
-    assert_type(Blog.objects.only("id"), BlogQuerySet)
-    assert_type(Blog.objects.union(Blog.objects.all()), BlogQuerySet)
-    assert_type(Blog.objects.all().queryset_method(), int)
-    assert_type(Blog.objects.filter().queryset_method(), int)
-    assert_type(Blog.objects.get_queryset().queryset_method(), int)
+    assert_type(Blog.objects, BlogManager)  # zuban: ignore[misc]
+    assert_type(Blog.objects.get_queryset(), BlogQuerySet)  # zuban: ignore[misc]
+    assert_type(Blog.objects.all(), BlogQuerySet)  # zuban: ignore[misc]
+    assert_type(Blog.objects.filter(), BlogQuerySet)  # zuban: ignore[misc]
+    assert_type(Blog.objects.only("id"), BlogQuerySet)  # zuban: ignore[misc]
+    assert_type(Blog.objects.union(Blog.objects.all()), BlogQuerySet)  # zuban: ignore[misc]
+    assert_type(Blog.objects.all().queryset_method(), int)  # zuban: ignore[attr-defined, misc]
+    assert_type(Blog.objects.filter().queryset_method(), int)  # zuban: ignore[attr-defined, misc]
+    assert_type(Blog.objects.get_queryset().queryset_method(), int)  # zuban: ignore[attr-defined, misc]
     assert_type(Blog.objects.get(), Blog)
     # Methods building a differently-typed queryset stay plain `QuerySet`
     assert_type(Blog.objects.dates("created_at", "day"), QuerySet[Blog, datetime.date])
@@ -138,7 +138,7 @@ class RawModel(models.Model):
 
 
 def base_manager_direct_subclass() -> None:
-    assert_type(RawModel.objects, RawManager)
+    assert_type(RawModel.objects, RawManager)  # zuban: ignore[misc]
     assert_type(RawModel.objects.get_queryset(), QuerySet[RawModel])
 
 
@@ -183,5 +183,5 @@ class SiteUser(TenantUser):
 
 
 def inherited_custom_manager_method() -> None:
-    SiteUser.objects.create_user("foo@mail.com", "password", is_staff=True)
-    SiteUser.objects.create_user("foo@mail.com", "password", is_staff=12)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]  # ty: ignore[invalid-argument-type]
+    SiteUser.objects.create_user("foo@mail.com", "password", is_staff=True)  # zuban: ignore[attr-defined]
+    SiteUser.objects.create_user("foo@mail.com", "password", is_staff=12)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]  # ty: ignore[invalid-argument-type]  # zuban: ignore[attr-defined]

@@ -71,11 +71,11 @@ def declared_manager_access_on_instance_is_banned() -> None:
 def default_manager_access_on_instance_is_banned() -> None:
     # `ModelBase.__getattr__` lives on the metaclass, so instances can't reach it. mypy sees the
     # per-model attribute the plugin declares instead, and rejects it through `BaseManager.__get__`
-    Post().objects  # type: ignore[deprecated]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]  # ty: ignore[missing-attribute]
+    Post().objects  # type: ignore[deprecated]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]  # ty: ignore[missing-attribute]  # zuban: ignore[attr-defined]
 
 
 def manager_access_on_class_is_allowed() -> None:
-    assert_type(Category.objects, CategoryManager)
+    assert_type(Category.objects, CategoryManager)  # zuban: ignore[misc]
     assert_type(Category.secondary, CategoryManager)
     assert_type(Post.objects, models.Manager[Post])
 

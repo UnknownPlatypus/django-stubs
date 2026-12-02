@@ -47,9 +47,9 @@ class IntWrap(models.IntegerField[_ST_contra, _GT_co]): ...
 
 
 class Article(models.Model):
-    body = HtmlField()  # pyright: ignore[reportUnknownVariableType]
+    body = HtmlField()  # pyright: ignore[reportUnknownVariableType]  # zuban: ignore[var-annotated]
     body_nullable = HtmlField(null=True)  # pyright: ignore[reportUnknownVariableType]
-    count = IntWrap()  # pyright: ignore[reportUnknownVariableType]
+    count = IntWrap()  # pyright: ignore[reportUnknownVariableType]  # zuban: ignore[var-annotated]
     count_nullable = IntWrap(null=True)  # pyright: ignore[reportUnknownVariableType]
 
 
@@ -57,9 +57,9 @@ def nullable_subclass_inherits_null_overload() -> None:
     # The type vars have no defaults, so only the plugin resolves a bare call, from the nearest base's defaults.
     # pyrefly and ty still solve `null=True` from the inherited self-annotated overload,
     # pyright doesn't: https://github.com/microsoft/pyright/issues/11989
-    assert_type(Article().body, str)  # pyright: ignore[reportAssertTypeFailure, reportUnknownMemberType]  # ty: ignore[type-assertion-failure]  # pyrefly: ignore[assert-type]
+    assert_type(Article().body, str)  # pyright: ignore[reportAssertTypeFailure, reportUnknownMemberType]  # ty: ignore[type-assertion-failure]  # pyrefly: ignore[assert-type]  # zuban: ignore[misc]
     assert_type(Article().body_nullable, str | None)  # pyright: ignore[reportAssertTypeFailure, reportUnknownMemberType]
-    assert_type(Article().count, int)  # pyright: ignore[reportAssertTypeFailure, reportUnknownMemberType]  # ty: ignore[type-assertion-failure]  # pyrefly: ignore[assert-type]
+    assert_type(Article().count, int)  # pyright: ignore[reportAssertTypeFailure, reportUnknownMemberType]  # ty: ignore[type-assertion-failure]  # pyrefly: ignore[assert-type]  # zuban: ignore[misc]
     assert_type(Article().count_nullable, int | None)  # pyright: ignore[reportAssertTypeFailure, reportUnknownMemberType]
 
 
@@ -110,9 +110,9 @@ class BareArticle(models.Model):
 def nullable_field_subclass_without_explicit_type_vars() -> None:
     assert_type(BareArticle().body, str)
     # A bare subclass is pinned to its parent's non-null defaults, only the plugin can widen it
-    assert_type(BareArticle().body_nullable, str | None)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]  # pyrefly: ignore[assert-type]
-    assert_type(BareArticle().count_nullable, int | None)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]  # pyrefly: ignore[assert-type]
-    assert_type(BareArticle().slug_nullable, str | None)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]  # pyrefly: ignore[assert-type]
+    assert_type(BareArticle().body_nullable, str | None)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]  # pyrefly: ignore[assert-type]  # zuban: ignore[misc]
+    assert_type(BareArticle().count_nullable, int | None)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]  # pyrefly: ignore[assert-type]  # zuban: ignore[misc]
+    assert_type(BareArticle().slug_nullable, str | None)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]  # pyrefly: ignore[assert-type]  # zuban: ignore[misc]
 
 
 class MixedIntegerField(FieldMixin, models.IntegerField[_ST_contra, _GT_co]): ...
@@ -120,12 +120,12 @@ class MixedIntegerField(FieldMixin, models.IntegerField[_ST_contra, _GT_co]): ..
 
 # The type vars have no defaults, so only the plugin resolves them, walking past the mixin.
 class MixinFirstArticle(models.Model):
-    count = MixedIntegerField()  # pyright: ignore[reportUnknownVariableType]
+    count = MixedIntegerField()  # pyright: ignore[reportUnknownVariableType]  # zuban: ignore[var-annotated]
     count_nullable = MixedIntegerField(null=True)  # pyright: ignore[reportUnknownVariableType]
 
 
 def generic_subclass_with_mixin_before_the_field_resolves_the_defaults() -> None:
-    assert_type(MixinFirstArticle().count, int)  # pyright: ignore[reportAssertTypeFailure, reportUnknownMemberType]  # ty: ignore[type-assertion-failure]  # pyrefly: ignore[assert-type]
+    assert_type(MixinFirstArticle().count, int)  # pyright: ignore[reportAssertTypeFailure, reportUnknownMemberType]  # ty: ignore[type-assertion-failure]  # pyrefly: ignore[assert-type]  # zuban: ignore[misc]
     assert_type(MixinFirstArticle().count_nullable, int | None)  # pyright: ignore[reportAssertTypeFailure, reportUnknownMemberType]
 
 

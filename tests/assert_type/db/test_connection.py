@@ -37,7 +37,7 @@ def blocker(
     return execute(sql, params, many, context)
 
 
-with connection.execute_wrapper(blocker) as entered:
+with connection.execute_wrapper(blocker) as entered:  # zuban: ignore[var-annotated]
     assert_type(entered, None)
-with connection.constraint_checks_disabled() as disabled:
+with connection.constraint_checks_disabled() as disabled:  # zuban: ignore[var-annotated]
     assert_type(disabled, None)

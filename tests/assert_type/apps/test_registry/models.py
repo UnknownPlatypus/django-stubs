@@ -20,12 +20,12 @@ class Second(models.Model):
 def get_model_resolves_literal_references() -> None:
     # Mypy plugin is needed to narrow `type[Any]` to type[MyModel]
     # TODO: other type checker should also understand that
-    assert_type(apps.get_model("test_registry.First"), type[First])  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]
-    assert_type(apps.get_model("test_registry.first"), type[First])  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]
-    assert_type(apps.get_model("test_registry", "First"), type[First])  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]
-    assert_type(apps.get_model(app_label="test_registry", model_name="first"), type[First])  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]
-    assert_type(apps.get_model(model_name="Second", app_label="test_registry"), type[Second])  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]
-    assert_type(registry_apps.get_model("contenttypes.ContentType"), type[ContentType])  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]
+    assert_type(apps.get_model("test_registry.First"), type[First])  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
+    assert_type(apps.get_model("test_registry.first"), type[First])  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
+    assert_type(apps.get_model("test_registry", "First"), type[First])  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
+    assert_type(apps.get_model(app_label="test_registry", model_name="first"), type[First])  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
+    assert_type(apps.get_model(model_name="Second", app_label="test_registry"), type[Second])  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
+    assert_type(registry_apps.get_model("contenttypes.ContentType"), type[ContentType])  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
 
 
 def get_model_of_unknown_or_dynamic_reference_is_permissive() -> None:
@@ -56,5 +56,5 @@ class Taggable(models.Model):
 def get_model_resolves_auto_created_through_models() -> None:
     # Django creates the through model of a many-to-many field automatically and registers it in
     # the app registry, so `Apps.get_model()` resolves it (#3769).
-    assert_type(apps.get_model("test_registry.Taggable_tags")().taggable, Taggable)  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]
-    assert_type(apps.get_model("test_registry", "taggable_TAGS")().tag, Tag)  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]
+    assert_type(apps.get_model("test_registry.Taggable_tags")().taggable, Taggable)  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
+    assert_type(apps.get_model("test_registry", "taggable_TAGS")().tag, Tag)  # pyright: ignore[reportAssertTypeFailure]  # pyrefly: ignore[assert-type]  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]

@@ -32,7 +32,7 @@ def test_force_str() -> None:
     assert_type(force_str(dt.date(2026, 5, 31), strings_only=True), dt.date)
     assert_type(force_str(dt.datetime.now(dt.UTC), strings_only=True), dt.datetime)
     assert_type(force_str("foo"), str)
-    assert_type(force_str("foo", strings_only=True), str)  # ty: ignore[type-assertion-failure]
+    assert_type(force_str("foo", strings_only=True), str)  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
     assert_type(force_str(S("foo"), strings_only=True), S)
 
 
@@ -51,5 +51,5 @@ def test_smart_str() -> None:
     assert_type(smart_str(dt.date(2026, 5, 31), strings_only=True), dt.date)
     assert_type(smart_str(dt.datetime.now(dt.UTC), strings_only=True), dt.datetime)
     assert_type(smart_str("foo"), str)
-    assert_type(smart_str("foo", strings_only=True), str)  # ty: ignore[type-assertion-failure]
+    assert_type(smart_str("foo", strings_only=True), str)  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
     assert_type(smart_str(S("foo"), strings_only=True), S)
