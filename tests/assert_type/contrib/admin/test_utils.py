@@ -51,6 +51,7 @@ class PersonFieldsetListAdmin(admin.ModelAdmin[Person]):
 
 
 class PersonFieldsetTupleAdmin(admin.ModelAdmin[Person]):
+    # zuban doesn't match the dict to `_FieldOpts` in a union of tuples: https://github.com/zubanls/zuban/issues/TODO
     fieldsets = (  # zuban: ignore[assignment]
         (
             "Personal Details",

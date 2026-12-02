@@ -28,4 +28,5 @@ def default_manager_on_type_resolves_the_model(model: type[WithDefaultManager]) 
 
 
 def declared_manager_is_kept() -> None:
+    # zuban picks the metaclass `__getattr__` over the declared `objects`: https://github.com/zubanls/zuban/issues/TODO
     assert_type(WithDeclaredManager.objects, CustomManager)  # zuban: ignore[misc]

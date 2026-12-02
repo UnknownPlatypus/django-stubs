@@ -20,5 +20,6 @@ assert_type(Direction.choices, list[tuple[str, str]])  # pyright: ignore[reportA
 assert_type(Direction.NORTH, Literal[Direction.NORTH])
 assert_type(Direction.NORTH.name, Literal["NORTH"])
 assert_type(Direction.NORTH.label, str)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
+# zuban reads `.value` from the tuple, not the stub: https://github.com/zubanls/zuban/issues/TODO
 assert_type(Direction.NORTH.value, str)  # zuban: ignore[misc]
 assert_type(Direction.NORTH.do_not_call_in_templates, Literal[True])

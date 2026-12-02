@@ -37,6 +37,7 @@ def blocker(
     return execute(sql, params, many, context)
 
 
+# zuban asks to annotate a module-level `with` target bound to `None`: https://github.com/zubanls/zuban/issues/TODO
 with connection.execute_wrapper(blocker) as entered:  # zuban: ignore[var-annotated]
     assert_type(entered, None)
 with connection.constraint_checks_disabled() as disabled:  # zuban: ignore[var-annotated]

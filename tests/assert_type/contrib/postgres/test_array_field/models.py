@@ -18,6 +18,7 @@ class User(models.Model):
 
 def array_field_descriptor_access() -> None:
     user = User(array=[])
+    # zuban returns `Any` for an overload call ambiguous on `Any`: https://github.com/zubanls/zuban/issues/TODO
     assert_type(user.array, list[Any])  # zuban: ignore[misc]
 
 
@@ -28,6 +29,7 @@ class Members(models.Model):
 
 def array_field_base_field_parsed_into_generic_typevar() -> None:
     user = Members()
+    # zuban drops TypeVar defaults of a constructor nested in a call: https://github.com/zubanls/zuban/issues/TODO
     assert_type(user.members, list[int])  # zuban: ignore[misc]
     assert_type(user.members_as_text, list[str])  # zuban: ignore[misc]
 
@@ -37,6 +39,7 @@ class MyModel(models.Model):
 
 
 def nullable_array_field() -> None:
+    # zuban drops TypeVar defaults of a constructor nested in a call: https://github.com/zubanls/zuban/issues/TODO
     assert_type(MyModel().lst, list[str] | None)  # zuban: ignore[misc]
     assert_type(MyModel.lst.field, ArrayField[Sequence[str | int] | None, list[str] | None])  # zuban: ignore[misc]
 
@@ -165,10 +168,12 @@ def array_field_subclasses(flag: bool) -> None:
     assert_type(instance.as_set, set[Any])
     # mypy and pyright read `list[Any]`, they don't solve a subclass's type parameters from inherited overloads:
     # https://github.com/python/mypy/issues/22395 and https://github.com/microsoft/pyright/issues/11989
+    # zuban drops TypeVar defaults of a constructor nested in a call: https://github.com/zubanls/zuban/issues/TODO
     assert_type(instance.defaults, list[int])  # type: ignore[assert-type]  # pyright: ignore[reportAssertTypeFailure]  # zuban: ignore[misc]
     assert_type(instance.null_defaults, list[int] | None)  # type: ignore[assert-type]  # pyright: ignore[reportAssertTypeFailure]  # zuban: ignore[misc]
     MyArrayField(models.IntegerField(), null=flag)  # type: ignore[deprecated]  # pyright: ignore[reportDeprecated]  # pyrefly: ignore[deprecated]  # ty: ignore[deprecated]
     # a subclass without type parameters stays off the deprecated overload
     MyArraySubField(models.IntegerField(), null=True)
+    # zuban drops TypeVar defaults of a constructor nested in a call: https://github.com/zubanls/zuban/issues/TODO
     assert_type(instance.overloaded, list[int])  # zuban: ignore[misc]
     assert_type(instance.null_overloaded, list[int] | None)  # zuban: ignore[misc]

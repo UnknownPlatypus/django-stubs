@@ -66,6 +66,7 @@ def related_manager_call_switches_to_the_named_manager(related: RelatedManager[B
 
 
 def manager_methods_return_the_declared_queryset_type_param() -> None:
+    # zuban picks the metaclass `__getattr__` over the declared `objects`: https://github.com/zubanls/zuban/issues/TODO
     assert_type(Blog.objects, BlogManager)  # zuban: ignore[misc]
     assert_type(Blog.objects.get_queryset(), BlogQuerySet)  # zuban: ignore[misc]
     assert_type(Blog.objects.all(), BlogQuerySet)  # zuban: ignore[misc]
@@ -138,6 +139,7 @@ class RawModel(models.Model):
 
 
 def base_manager_direct_subclass() -> None:
+    # zuban picks the metaclass `__getattr__` over the declared `objects`: https://github.com/zubanls/zuban/issues/TODO
     assert_type(RawModel.objects, RawManager)  # zuban: ignore[misc]
     assert_type(RawModel.objects.get_queryset(), QuerySet[RawModel])
 
@@ -183,5 +185,6 @@ class SiteUser(TenantUser):
 
 
 def inherited_custom_manager_method() -> None:
+    # zuban picks the metaclass `__getattr__` over the declared `objects`: https://github.com/zubanls/zuban/issues/TODO
     SiteUser.objects.create_user("foo@mail.com", "password", is_staff=True)  # zuban: ignore[attr-defined]
     SiteUser.objects.create_user("foo@mail.com", "password", is_staff=12)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]  # ty: ignore[invalid-argument-type]  # zuban: ignore[attr-defined]

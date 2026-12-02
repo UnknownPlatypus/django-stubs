@@ -53,6 +53,7 @@ def abstract_user_subclass_flags_are_bool() -> None:
 
 def abstract_base_user_with_permissions_mixin_flags_are_bool() -> None:
     user = MyBaseUser()
+    # zuban skips the field descriptor in a `bool | BooleanField` union: https://github.com/zubanls/zuban/issues/TODO
     assert_type(user.is_active, bool)  # zuban: ignore[misc]
     assert_type(user.is_superuser, bool)
 

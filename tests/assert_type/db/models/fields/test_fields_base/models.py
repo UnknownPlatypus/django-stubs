@@ -20,6 +20,7 @@ class Booking(models.Model):
 
 def test_model_field_classes_from_existing_locations() -> None:
     booking = Booking()
+    # zuban's Django support types `id` as `Any`: https://github.com/zubanls/zuban/issues/431
     assert_type(booking.id, int)  # zuban: ignore[misc]
     assert_type(booking.time_range, DateTimeTZRange)
     assert_type(booking.some_decimal, Decimal)
@@ -30,6 +31,7 @@ class NoPrimaryKey(models.Model):
 
 
 def test_add_id_field_if_no_primary_key_defined() -> None:
+    # zuban's Django support types `id` as `Any`: https://github.com/zubanls/zuban/issues/431
     assert_type(NoPrimaryKey().id, int)  # pyright: ignore[reportAssertTypeFailure, reportAttributeAccessIssue, reportUnknownMemberType]  # ty: ignore[type-assertion-failure, missing-attribute]  # zuban: ignore[misc]
 
 
@@ -214,6 +216,7 @@ class AllFields(models.Model):
 
 def every_builtin_field_reads_null_true_as_optional() -> None:
     instance = AllFields()
+    # zuban's Django support types `id` as `Any`: https://github.com/zubanls/zuban/issues/431
     assert_type(instance.id, int)  # zuban: ignore[misc]
 
     assert_type(instance.integer, int)

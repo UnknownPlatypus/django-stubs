@@ -75,6 +75,7 @@ def default_manager_access_on_instance_is_banned() -> None:
 
 
 def manager_access_on_class_is_allowed() -> None:
+    # zuban picks the metaclass `__getattr__` over the declared `objects`: https://github.com/zubanls/zuban/issues/TODO
     assert_type(Category.objects, CategoryManager)  # zuban: ignore[misc]
     assert_type(Category.secondary, CategoryManager)
     assert_type(Post.objects, models.Manager[Post])

@@ -144,6 +144,7 @@ assert_type(Suit.choices, list[tuple[int, _StrPromise]])  # pyright: ignore[repo
 assert_type(Suit.CLUB, Literal[Suit.CLUB])
 assert_type(Suit.CLUB.name, Literal["CLUB"])
 assert_type(Suit.CLUB.label, _StrPromise)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]  # zuban: ignore[misc]
+# zuban reads `.value` from the tuple, not the stub, here and below: https://github.com/zubanls/zuban/issues/TODO
 assert_type(Suit.CLUB.value, int)  # zuban: ignore[misc]
 assert_type(Suit.CLUB.do_not_call_in_templates, Literal[True])
 

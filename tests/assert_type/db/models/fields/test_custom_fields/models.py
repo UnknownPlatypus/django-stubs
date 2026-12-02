@@ -51,6 +51,7 @@ class User(models.Model):
 
 def test_custom_model_fields_with_generic_type() -> None:
     user = User()
+    # zuban's Django support types `id` as `Any`: https://github.com/zubanls/zuban/issues/431
     assert_type(user.id, int)  # zuban: ignore[misc]
     assert_type(user.my_custom_field1, CustomFieldValue)
     assert_type(user.my_custom_field2, CustomFieldValue)

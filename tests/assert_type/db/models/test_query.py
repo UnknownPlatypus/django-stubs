@@ -55,6 +55,7 @@ def test_in_operator(
 
 
 def test_class_getitem_returns_the_class(qs_class: type[QuerySet[Model]]) -> None:
+    # zuban doesn't bind `__class_getitem__` as an implicit classmethod: https://github.com/zubanls/zuban/issues/TODO
     assert_type(qs_class.__class_getitem__(Model), type[QuerySet[Model]])  # zuban: ignore[misc]
 
 

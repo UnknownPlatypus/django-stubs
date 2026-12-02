@@ -117,6 +117,7 @@ admin.site.register(AnotherModel, FullModelAdmin)  # type: ignore[misc] # pyrefl
 # replaced by a simpler Sequence type.
 # https://github.com/python/mypy/issues/8921
 class FieldsetWorkaroundAdmin(admin.ModelAdmin[Any]):
+    # zuban doesn't match the dict to `_FieldOpts` in a union of tuples: https://github.com/zubanls/zuban/issues/TODO
     fieldsets = (  # zuban: ignore[assignment]
         (
             None,
