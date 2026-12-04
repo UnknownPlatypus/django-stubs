@@ -701,7 +701,8 @@ class AddExtraFieldMethods(ModelClassInitializer):
         # get_next_by, get_previous_by for Date, DateTime
         for field in self.django_context.get_model_fields(model_cls):
             if isinstance(field, DateField | DateTimeField) and not field.null:
-                return_type = helpers.model_instance(self.model_classdef.info)
+                self_type = self.model_classdef.info.self_type
+                assert self_type is not None
                 kwargs_type = self.api.named_type("builtins.object")
                 add_method_to_class(
                     self.api,
@@ -715,7 +716,9 @@ class AddExtraFieldMethods(ModelClassInitializer):
                             kind=ARG_STAR2,
                         )
                     ],
-                    return_type=return_type,
+                    return_type=self_type,
+                    self_type=self_type,
+                    tvar_def=self_type,
                 )
                 add_method_to_class(
                     self.api,
@@ -729,7 +732,9 @@ class AddExtraFieldMethods(ModelClassInitializer):
                             kind=ARG_STAR2,
                         )
                     ],
-                    return_type=return_type,
+                    return_type=self_type,
+                    self_type=self_type,
+                    tvar_def=self_type,
                 )
 
 

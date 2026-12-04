@@ -9,7 +9,7 @@
         reveal_type(article.parent)  # N: Revealed type is "myapp.models.Article[Any]"
         reveal_type(article.author.value())  # N: Revealed type is "Any"
         reveal_type(article.tags.get())  # N: Revealed type is "myapp.models.Tag[Any]"
-        reveal_type(article.get_next_by_published())  # N: Revealed type is "myapp.models.Article[Any]"
+        reveal_type(article.get_next_by_published())  # N: Revealed type is "myapp.models.Article[int]"
         reveal_type(Author[int]().article_set.get())  # N: Revealed type is "myapp.models.Article[Any]"
         reveal_type(Tag[int]().article_set.get())  # N: Revealed type is "myapp.models.Article[Any]"
 
