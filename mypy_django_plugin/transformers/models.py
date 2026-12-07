@@ -571,7 +571,14 @@ class AddReverseLookups(ModelClassInitializer):
         to_model_cls = self.django_context.get_field_related_model_cls(relation)
         to_model_info = self.lookup_class_typeinfo_or_incomplete_defn_error(to_model_cls)
 
-        reverse_lookup_declared = attname in self.model_classdef.info.names
+        sym = self.model_classdef.info.names.get(attname)
+        reverse_lookup_declared = sym is not None and not (
+            # Refine a declared `ManyToManyDescriptor` (e.g. `Permission.group_set` in the stubs) with the through model
+            isinstance(relation, ManyToManyRel)
+            and not sym.plugin_generated
+            and isinstance(declared_type := get_proper_type(sym.type), Instance)
+            and declared_type.type.fullname == fullnames.MANY_TO_MANY_DESCRIPTOR
+        )
         if isinstance(relation, OneToOneRel):
             if not reverse_lookup_declared:
                 self.add_new_var_to_model_class(
