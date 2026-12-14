@@ -15,6 +15,7 @@ from mypy.plugin import (
     DynamicClassDefContext,
     FunctionContext,
     MethodContext,
+    MethodSigContext,
     Plugin,
     ReportConfigContext,
 )
@@ -29,6 +30,7 @@ from mypy_django_plugin.transformers import (
     fields,
     forms,
     init_create,
+    manytomany,
     meta,
     orm_lookups,
     querysets,
@@ -51,10 +53,12 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from mypy.options import Options
+    from mypy.types import FunctionLike
     from mypy.types import Type as MypyType
 
 
 _APPS_MODULES: Final = frozenset({"django.apps", "django.apps.registry"})
+_MANY_RELATED_MANAGER_KEY_METHODS: Final = frozenset({"add", "aadd", "remove", "aremove", "set", "aset"})
 _RELATED_MANAGER_DESCRIPTORS: Final = frozenset(
     {
         fullnames.MANYTOMANY_FIELD_FULLNAME,
@@ -258,6 +262,17 @@ class NewSemanalDjangoPlugin(Plugin):
         if helpers.has_any_of_bases(info, [fullnames.QUERYSET_CLASS_FULLNAME, fullnames.MANAGER_CLASS_FULLNAME]):
             return partial(querysets.merge_annotations_from_custom_method, django_context=self.django_context)
 
+        return None
+
+    @override
+    def get_method_signature_hook(self, fullname: str) -> Callable[[MethodSigContext], FunctionLike] | None:
+        class_fullname, _, method_name = fullname.rpartition(".")
+        if method_name not in _MANY_RELATED_MANAGER_KEY_METHODS:
+            return None
+
+        info = self._get_typeinfo_or_none(class_fullname)
+        if info is not None and info.has_base(fullnames.MANY_RELATED_MANAGER):
+            return partial(manytomany.refine_many_related_manager_keys, django_context=self.django_context)
         return None
 
     @override

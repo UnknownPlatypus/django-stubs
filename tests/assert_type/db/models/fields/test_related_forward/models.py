@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sys
+import uuid
 from typing import assert_type
 
 from django.db import models
@@ -67,3 +68,51 @@ class Annotated(models.Model):
 
 def annotation_matching_the_call_is_kept() -> None:
     assert_type(Annotated().editor, Author | None)
+
+
+class SpecialAuthor(Author):
+    pass
+
+
+class Reader(models.Model):
+    pass
+
+
+class Tag(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+
+
+class Library(models.Model):
+    books = models.ManyToManyField(Book)
+    tags = models.ManyToManyField(Tag)
+
+
+def relation_takes_an_instance_of_the_related_model(book: Book, profile: Profile) -> None:
+    book.author = SpecialAuthor()
+    book.editor = Author()
+    book.author = Reader()  # type: ignore[assignment]  # pyright: ignore[reportAttributeAccessIssue]  # pyrefly: ignore[bad-assignment]  # ty: ignore[invalid-assignment]
+    book.author = 123  # type: ignore[assignment]  # pyright: ignore[reportAttributeAccessIssue]  # pyrefly: ignore[bad-assignment]  # ty: ignore[invalid-assignment]
+    book.editor = Reader()  # type: ignore[assignment]  # pyright: ignore[reportAttributeAccessIssue]  # pyrefly: ignore[bad-assignment]  # ty: ignore[invalid-assignment]
+    profile.user = Reader()  # type: ignore[assignment]  # pyright: ignore[reportAttributeAccessIssue]  # pyrefly: ignore[bad-assignment]  # ty: ignore[invalid-assignment]
+    profile.user = None  # type: ignore[assignment]  # pyright: ignore[reportAttributeAccessIssue]  # pyrefly: ignore[bad-assignment]  # ty: ignore[invalid-assignment]
+
+
+def many_to_many_rejects_direct_assignment(library: Library) -> None:
+    library.books = [Book()]  # type: ignore[assignment]  # pyright: ignore[reportAttributeAccessIssue]  # pyrefly: ignore[bad-assignment]  # ty: ignore[invalid-assignment]
+
+
+def many_to_many_manager_yields_the_target_model(library: Library, author: Author) -> None:
+    assert_type(library.books.all(), models.QuerySet[Book, Book])
+    assert_type(library.books.filter(author=author), models.QuerySet[Book, Book])
+    assert_type(library.books.create(author=author), Book)
+    library.books.add(Book(), 1)
+    library.books.add("Dune")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]  # ty: ignore[invalid-argument-type]
+
+
+def many_to_many_keys_take_the_target_primary_key_type(library: Library, tag_id: uuid.UUID) -> None:
+    # TODO: missing Django support in pyright and ty, they keep the stubs' `int` key.
+    # See https://github.com/typeddjango/django-stubs/issues/579 and https://github.com/astral-sh/ty/issues/1018.
+    library.tags.add(tag_id)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+    library.tags.remove(tag_id)  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+    library.tags.set([tag_id])  # pyright: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+    library.tags.add(42)  # type: ignore[arg-type]  # pyrefly: ignore[bad-argument-type]

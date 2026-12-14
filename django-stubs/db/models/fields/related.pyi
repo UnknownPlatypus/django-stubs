@@ -1,5 +1,5 @@
 from collections.abc import Callable, Iterable, Sequence
-from typing import Any, Generic, Literal, Self, overload, type_check_only
+from typing import Any, Generic, Literal, Never, Self, overload, type_check_only
 from uuid import UUID
 
 from django import forms
@@ -438,7 +438,7 @@ class OneToOneField(ForeignKey[_ST_contra, _GT_co]):
 
 _Through = TypeVar("_Through", bound=Model, default=Any)
 
-class ManyToManyField(RelatedField, Generic[_To, _Through]):
+class ManyToManyField(RelatedField[Never, Any], Generic[_To, _Through]):
     has_null_arg: bool
     swappable: bool
 

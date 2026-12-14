@@ -2,14 +2,15 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, NamedTuple
 
+from mypy.maptype import map_instance_to_supertype
 from mypy.nodes import AssignmentStmt, NameExpr, Node, TypeInfo
-from mypy.types import AnyType, Instance, ProperType, UninhabitedType, get_proper_type
+from mypy.types import AnyType, CallableType, Instance, ProperType, UninhabitedType, UnionType, get_proper_type
 from mypy.types import Type as MypyType
 
-from mypy_django_plugin.lib import helpers
+from mypy_django_plugin.lib import fullnames, helpers
 
 if TYPE_CHECKING:
-    from mypy.plugin import FunctionContext
+    from mypy.plugin import FunctionContext, MethodSigContext
 
     from mypy_django_plugin.django.context import DjangoContext
 
@@ -128,3 +129,41 @@ def get_m2m_arguments(
                         through = M2MThrough(arg=through_arg, model=helpers.model_instance(through_model_info))
 
     return M2MArguments(to=to, through=through)
+
+
+def _replace_int_key(typ: MypyType, key_type: MypyType) -> MypyType:
+    typ = get_proper_type(typ)
+    if isinstance(typ, UnionType):
+        return UnionType.make_union([_replace_int_key(item, key_type) for item in typ.items])
+    if isinstance(typ, Instance):
+        if typ.type.fullname == "builtins.int":
+            return key_type
+        return typ.copy_modified(args=[_replace_int_key(arg, key_type) for arg in typ.args])
+    return typ
+
+
+def refine_many_related_manager_keys(ctx: MethodSigContext, django_context: DjangoContext) -> CallableType:
+    """
+    The stubs type the keys `add()`, `remove()` and `set()` accept as `int`,
+    Django takes the target model's primary key there.
+    """
+    signature = ctx.default_signature
+    api = helpers.get_typechecker_api(ctx)
+    manager_info = helpers.lookup_fully_qualified_typeinfo(api, fullnames.MANY_RELATED_MANAGER)
+    if not (isinstance(ctx.type, Instance) and manager_info is not None):
+        return signature
+    model = get_proper_type(map_instance_to_supertype(ctx.type, manager_info).args[0])
+    if not (
+        isinstance(model, Instance)
+        and (model_cls := django_context.get_model_class_by_fullname(model.type.fullname)) is not None
+    ):
+        return signature
+
+    # Like `filter(<fk>=...)`, take the read type of the key, so an `int` key keeps rejecting a `str`
+    key_type = helpers.get_field_get_type(api, ctx.context, model.type, model_cls._meta.pk.attname)
+    return signature.copy_modified(
+        arg_types=[
+            _replace_int_key(arg_type, key_type) if name == "objs" else arg_type
+            for name, arg_type in zip(signature.arg_names, signature.arg_types, strict=True)
+        ]
+    )

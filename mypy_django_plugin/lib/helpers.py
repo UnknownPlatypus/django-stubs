@@ -37,6 +37,7 @@ from mypy.plugin import (
     DynamicClassDefContext,
     FunctionContext,
     MethodContext,
+    MethodSigContext,
 )
 from mypy.semanal import SemanticAnalyzer
 from mypy.semanal_shared import has_placeholder, parse_bool
@@ -599,7 +600,7 @@ def get_semanal_api(ctx: ClassDefContext | DynamicClassDefContext) -> SemanticAn
     return ctx.api
 
 
-def get_typechecker_api(ctx: AttributeContext | MethodContext | FunctionContext) -> TypeChecker:
+def get_typechecker_api(ctx: AttributeContext | MethodContext | MethodSigContext | FunctionContext) -> TypeChecker:
     if not isinstance(ctx.api, TypeChecker):
         raise TypeError("Not a TypeChecker")
     return ctx.api
