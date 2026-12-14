@@ -793,15 +793,15 @@
         from myapp.models import User
         from django.db.models import Subquery, OuterRef, IntegerField, CharField, Exists
 
-        # Subquery with explicit output_field=IntegerField() → int
+        # Subquery with explicit output_field=IntegerField() → int | None, a subquery matching no row returns None
         int_subquery = Subquery(User.objects.filter(pk=OuterRef('pk')).values('id')[:1], output_field=IntegerField())
         val_int = User.objects.annotate(val=int_subquery).get().val
-        reveal_type(val_int)  # N: Revealed type is "int"
+        reveal_type(val_int)  # N: Revealed type is "int | None"
 
-        # Subquery with explicit output_field=CharField() → str
+        # Subquery with explicit output_field=CharField() → str | None
         char_subquery = Subquery(User.objects.filter(pk=OuterRef('pk')).values('username')[:1], output_field=CharField())
         val_str = User.objects.annotate(val=char_subquery).get().val
-        reveal_type(val_str)  # N: Revealed type is "str"
+        reveal_type(val_str)  # N: Revealed type is "str | None"
 
         # Subquery with nullable output_field → int | None
         nullable_sub = Subquery(User.objects.filter(pk=OuterRef('pk')).values('id')[:1], output_field=IntegerField(null=True))

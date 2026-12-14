@@ -2,7 +2,7 @@ import datetime
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from decimal import Decimal
 from enum import Enum
-from typing import Any, ClassVar, Generic, Literal, Never, Self, TypeAlias
+from typing import Any, ClassVar, Generic, Literal, Never, Self, TypeAlias, overload
 
 from django.core.exceptions import FieldError
 from django.db.backends.base.base import BaseDatabaseWrapper
@@ -17,6 +17,8 @@ from django.utils.functional import cached_property
 from typing_extensions import TypeVar, override
 
 _OutputField_co = TypeVar("_OutputField_co", bound=Field, covariant=True, default=Field)
+_ST = TypeVar("_ST")
+_GT = TypeVar("_GT")
 _Numeric: TypeAlias = float | Decimal
 _AddOperand: TypeAlias = datetime.datetime | datetime.timedelta | _Numeric | Combinable | str | None
 _SubOperand: TypeAlias = datetime.datetime | datetime.timedelta | _Numeric | Combinable | None
@@ -338,8 +340,18 @@ class Subquery(BaseExpression, Combinable, Generic[_OutputField_co]):
     subquery: bool
     query: Query
     extra: dict[Any, Any]
+    # `Subquery(rows, output_field=IntegerField())`: a subquery matching no row returns `None`.
+    @overload
     def __init__(
-        self, queryset: Query | QuerySet[Any] | Subquery, output_field: _OutputField_co | None = None, **extra: object
+        self: Subquery[Field[_ST, _GT | None]],
+        queryset: Query | QuerySet[Any] | Subquery,
+        output_field: Field[_ST, _GT],
+        **extra: object,
+    ) -> None: ...
+    # `Subquery(rows)`: the type can't be inferred, so it stays `Field`.
+    @overload
+    def __init__(
+        self, queryset: Query | QuerySet[Any] | Subquery, output_field: None = None, **extra: object
     ) -> None: ...
     @cached_property
     @override

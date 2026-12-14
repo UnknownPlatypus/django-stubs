@@ -4,7 +4,7 @@ import datetime
 from typing import assert_type
 
 from django.db import models
-from django.db.models import DateTimeField, IntegerField, Max, Sum
+from django.db.models import DateTimeField, IntegerField, Max, OuterRef, Subquery, Sum
 
 
 class Author(models.Model):
@@ -42,3 +42,11 @@ def default_makes_the_attribute_non_nullable() -> None:
     assert_type(author.explicit_none, int | None)  # pyright: ignore[reportAssertTypeFailure, reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[assert-type]  # ty: ignore[missing-attribute, type-assertion-failure]
     # a nullable output field stays nullable
     assert_type(author.null_total, int | None)  # pyright: ignore[reportAssertTypeFailure, reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[assert-type]  # ty: ignore[missing-attribute, type-assertion-failure]
+
+
+def subquery_matching_no_row_is_nullable() -> None:
+    latest_books = Book.objects.filter(author=OuterRef("pk")).order_by("-published")
+    author = Author.objects.annotate(
+        latest=Subquery(latest_books.values("published")[:1], output_field=DateTimeField()),
+    ).get()
+    assert_type(author.latest, datetime.datetime | None)  # pyright: ignore[reportAssertTypeFailure, reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[assert-type]  # ty: ignore[missing-attribute, type-assertion-failure]
