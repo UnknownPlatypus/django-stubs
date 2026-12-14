@@ -65,7 +65,7 @@ if TYPE_CHECKING:
     from django.db.models.fields import Field
     from mypy.checker import TypeChecker
     from mypy.nodes import Context
-    from mypy.plugin import FunctionContext, MethodContext
+    from mypy.plugin import FunctionContext, MethodContext, MethodSigContext
 
     from mypy_django_plugin.lib.helpers import DjangoModel
 
@@ -509,6 +509,30 @@ def merge_annotations_from_custom_method(ctx: MethodContext, django_context: Dja
 
     api = helpers.get_typechecker_api(ctx)
     return _annotate_queryset_model(api, default_return_type, django_model.typ, new_td)
+
+
+def _without_annotations(typ: MypyType) -> MypyType:
+    """Replace each annotated model in `typ` (e.g. `tuple[Book@AnnotatedWith[...], bool]`) with its plain model."""
+    proper = get_proper_type(typ)
+    if isinstance(proper, Instance):
+        if helpers.is_annotated_model(proper.type):
+            return proper.type.bases[0]
+        return proper.copy_modified(args=[_without_annotations(arg) for arg in proper.args])
+    if isinstance(proper, TupleType):
+        return proper.copy_modified(items=[_without_annotations(item) for item in proper.items])
+    return typ
+
+
+def strip_annotations_from_created_models(ctx: MethodSigContext) -> CallableType:
+    """
+    `create()` and co. build `self.model(...)` or save the given objects, neither has the queryset's annotations.
+    The plain model also covers the annotated row that `get_or_create()` returns when it finds one.
+    """
+    signature = ctx.default_signature
+    return signature.copy_modified(
+        arg_types=[_without_annotations(arg) for arg in signature.arg_types],
+        ret_type=_without_annotations(signature.ret_type),
+    )
 
 
 def resolve_field_lookups(lookup_exprs: Sequence[Expression], django_context: DjangoContext) -> list[str] | None:

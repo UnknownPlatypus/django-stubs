@@ -188,8 +188,10 @@
 
 -   case: too_many_keyword_arguments_on_create
     main: |
+        from django.db.models import F
         from myapp.models import MyUser
         MyUser.objects.create(id=1, foo="bbb")  # E: Unexpected attribute "foo" for model "MyUser"  [misc]
+        MyUser.objects.annotate(copy=F("id")).create(id=1, foo="bbb")  # E: Unexpected attribute "foo" for model "MyUser"  [misc]
     installed_apps:
         - myapp
     files:

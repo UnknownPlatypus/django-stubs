@@ -15,6 +15,7 @@ from mypy.plugin import (
     DynamicClassDefContext,
     FunctionContext,
     MethodContext,
+    MethodSigContext,
     Plugin,
     ReportConfigContext,
 )
@@ -51,6 +52,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from mypy.options import Options
+    from mypy.types import FunctionLike
     from mypy.types import Type as MypyType
 
 
@@ -60,6 +62,18 @@ _RELATED_MANAGER_DESCRIPTORS: Final = frozenset(
         fullnames.MANYTOMANY_FIELD_FULLNAME,
         fullnames.MANY_TO_MANY_DESCRIPTOR,
         fullnames.REVERSE_MANY_TO_ONE_DESCRIPTOR,
+    }
+)
+_CREATING_METHODS: Final = frozenset(
+    {
+        "create",
+        "acreate",
+        "bulk_create",
+        "abulk_create",
+        "get_or_create",
+        "aget_or_create",
+        "update_or_create",
+        "aupdate_or_create",
     }
 )
 
@@ -258,6 +272,19 @@ class NewSemanalDjangoPlugin(Plugin):
         if helpers.has_any_of_bases(info, [fullnames.QUERYSET_CLASS_FULLNAME, fullnames.MANAGER_CLASS_FULLNAME]):
             return partial(querysets.merge_annotations_from_custom_method, django_context=self.django_context)
 
+        return None
+
+    @override
+    def get_method_signature_hook(self, fullname: str) -> Callable[[MethodSigContext], FunctionLike] | None:
+        class_fullname, _, method_name = fullname.rpartition(".")
+        if method_name not in _CREATING_METHODS:
+            return None
+
+        info = self._get_typeinfo_or_none(class_fullname)
+        if info and helpers.has_any_of_bases(
+            info, [fullnames.QUERYSET_CLASS_FULLNAME, fullnames.MANAGER_CLASS_FULLNAME]
+        ):
+            return querysets.strip_annotations_from_created_models
         return None
 
     @override

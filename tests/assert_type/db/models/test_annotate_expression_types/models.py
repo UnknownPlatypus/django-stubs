@@ -4,7 +4,7 @@ import datetime
 from typing import assert_type
 
 from django.db import models
-from django.db.models import DateTimeField, IntegerField, Max, Sum
+from django.db.models import Count, DateTimeField, IntegerField, Max, Sum
 
 
 class Author(models.Model):
@@ -42,3 +42,11 @@ def default_makes_the_attribute_non_nullable() -> None:
     assert_type(author.explicit_none, int | None)  # pyright: ignore[reportAssertTypeFailure, reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[assert-type]  # ty: ignore[missing-attribute, type-assertion-failure]
     # a nullable output field stays nullable
     assert_type(author.null_total, int | None)  # pyright: ignore[reportAssertTypeFailure, reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[assert-type]  # ty: ignore[missing-attribute, type-assertion-failure]
+
+
+async def creating_methods_return_the_plain_model() -> None:
+    annotated = Author.objects.annotate(book_count=Count("books"))
+    assert_type(annotated.create(name="plain"), Author)
+    assert_type(await annotated.acreate(name="plain"), Author)
+    assert_type(annotated.get_or_create(name="plain"), tuple[Author, bool])
+    assert_type(annotated.bulk_create([Author(name="plain")]), list[Author])
