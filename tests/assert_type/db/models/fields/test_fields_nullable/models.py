@@ -15,6 +15,7 @@ _GT_co = TypeVar("_GT_co", covariant=True)
 class MyModel(models.Model):
     text_nullable = models.CharField(max_length=100, null=True)
     text = models.CharField(max_length=100)
+    text_field_nullable = models.TextField(null=True)
 
 
 def nullable_field_with_strict_optional_true() -> None:
@@ -22,6 +23,7 @@ def nullable_field_with_strict_optional_true() -> None:
     assert_type(MyModel().text_nullable, str | None)
     MyModel().text = None  # type: ignore[assignment]  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[invalid-assignment]  # pyrefly: ignore[bad-argument-type]
     MyModel().text_nullable = None
+    MyModel().text_field_nullable = None
 
 
 def nullable() -> bool:
@@ -158,3 +160,56 @@ def annotation_fixes_the_field_nullability() -> None:
     assert_type(AnnotatedFields().bare, int)
     assert_type(AnnotatedFields().non_null_base, int)
     assert_type(AnnotatedFields().nullable, int | None)
+
+
+class NarrowAuthor(models.Model):
+    name = models.CharField(max_length=100)
+
+
+# A field holds the value written to it, so later reads narrow to that value.
+# pyright has no Django support: https://github.com/typeddjango/django-stubs/issues/579
+# ty does not narrow on a descriptor write: https://github.com/astral-sh/ty/issues/628
+# pyrefly reads these fields as plain descriptors: https://github.com/pyrefly-org/pyrefly/issues/5900
+class NarrowBook(models.Model):
+    pages = models.IntegerField(null=True)
+    title = models.CharField(max_length=100, null=True)
+    author = models.ForeignKey(NarrowAuthor, on_delete=models.CASCADE, null=True)
+    data = models.BinaryField()
+
+    def set_pages(self, pages: int) -> int:
+        self.pages = pages
+        return self.pages + 1  # ty: ignore[unsupported-operator]  # pyrefly: ignore[unsupported-operation]
+
+
+def a_field_write_narrows_later_reads(
+    book: NarrowBook, pages: int, title: str, author: NarrowAuthor, data: bytes
+) -> None:
+    book.pages = pages
+    assert_type(book.pages, int)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]  # pyrefly: ignore[assert-type]
+    book.title = title
+    assert_type(book.title, str)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]  # pyrefly: ignore[assert-type]
+    book.data = data
+    assert_type(book.data, bytes)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]  # pyrefly: ignore[assert-type]
+    book.pages = None
+    assert_type(book.pages, None)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]  # pyrefly: ignore[assert-type]
+    book.author = author
+    assert_type(book.author, NarrowAuthor)  # pyright: ignore[reportAssertTypeFailure]  # ty: ignore[type-assertion-failure]
+    book.author.name.upper()  # pyright: ignore[reportOptionalMemberAccess]  # ty: ignore[missing-union-attribute]
+
+
+def a_default_for_a_null_field_narrows_it(book: NarrowBook) -> int:
+    if book.pages is None:
+        book.pages = 1
+    if book.title is None:
+        book.title = "Untitled"
+    book.title.upper()  # ty: ignore[missing-union-attribute]  # pyrefly: ignore[missing-attribute]
+    return book.pages + 1  # ty: ignore[unsupported-operator]  # pyrefly: ignore[unsupported-operation]
+
+
+_BookT = TypeVar("_BookT", bound=NarrowBook)
+
+
+def next_page(book: _BookT, pages: int) -> _BookT:
+    book.pages = pages
+    book.pages = book.pages + 1  # pyright: ignore[reportOptionalOperand]  # ty: ignore[unsupported-operator]  # pyrefly: ignore[unsupported-operation]
+    return book

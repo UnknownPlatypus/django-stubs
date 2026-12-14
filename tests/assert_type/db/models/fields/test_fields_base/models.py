@@ -4,12 +4,17 @@ import datetime
 import decimal
 import uuid
 from decimal import Decimal
-from typing import Any, NewType, assert_type, cast
+from typing import TYPE_CHECKING, Any, NewType, Protocol, assert_type, cast
 
 from django.contrib.postgres import fields as pg_fields
 from django.db import models
+from django.db.models import F, Value
 from django.db.models.fields import CharField
 from psycopg2.extras import DateTimeTZRange
+from typing_extensions import TypeVar, override
+
+if TYPE_CHECKING:
+    from django.db.models.fields import _FieldDescriptor
 
 
 class Booking(models.Model):
@@ -78,6 +83,125 @@ class MyUser(models.Model):
 
 def if_field_called_on_class_return_field_itself() -> None:
     assert_type(MyUser.name.field, CharField[str | int, str])
+
+
+class ExplicitContact(models.Model):
+    name: models.CharField[str, str] = models.CharField(max_length=200)
+    code = models.CharField[str, str](max_length=20)
+    permissive: models.CharField[Any, str] = models.CharField(max_length=200)
+
+
+# `_FieldDescriptor` only exists in the stubs, and Django imports this module.
+if TYPE_CHECKING:
+
+    def if_field_called_on_class_return_a_field_descriptor() -> None:
+        assert_type(MyUser.name, _FieldDescriptor[CharField[str | int, str]])
+        assert_type(ExplicitContact.name, _FieldDescriptor[models.CharField[str, str]])
+        assert_type(ExplicitContact.code, _FieldDescriptor[models.CharField[str, str]])
+        assert_type(ExplicitContact.permissive, _FieldDescriptor[models.CharField[Any, str]])
+
+
+def explicit_type_arguments_fix_the_field_set_type(contact: ExplicitContact) -> None:
+    contact.name = 123  # type: ignore[assignment]  # pyright: ignore[reportAttributeAccessIssue]  # pyrefly: ignore[bad-argument-type]  # ty: ignore[invalid-assignment]
+    contact.code = 123  # type: ignore[assignment]  # pyright: ignore[reportAttributeAccessIssue]  # pyrefly: ignore[bad-argument-type]  # ty: ignore[invalid-assignment]
+    contact.permissive = 123
+
+
+class Counter(models.Model):
+    count = models.IntegerField()
+    optional_count = models.IntegerField(null=True)
+
+    def bump(self) -> None:
+        self.count = F("count") + 1
+        self.optional_count = Value(1)
+
+
+class SpecialCounter(Counter):
+    @override
+    def bump(self) -> None:
+        self.count = F("count") + 1
+
+
+_CounterT = TypeVar("_CounterT", bound=Counter)
+
+
+def bump_any(counter: _CounterT) -> _CounterT:
+    counter.count = F("count") + 1
+    return counter
+
+
+# pyright widens an unannotated attribute with every write in its class, here the expressions in `bump`:
+# https://github.com/typeddjango/django-stubs/issues/579
+def expression_writes_in_methods_keep_the_field_types(counter: Counter, special: SpecialCounter) -> None:
+    assert_type(counter.count, int)  # pyright: ignore[reportAssertTypeFailure]
+    assert_type(counter.optional_count, int | None)  # pyright: ignore[reportAssertTypeFailure]
+    assert_type(special.count, int)  # pyright: ignore[reportAssertTypeFailure]
+
+
+class HasName(Protocol):
+    name: str
+
+
+class ReadOnlyName(Protocol):
+    @property
+    def name(self) -> str: ...
+
+
+class AnyName(Protocol):
+    name: object
+
+
+def accept_name(value: HasName) -> None: ...
+def accept_read_only_name(value: ReadOnlyName) -> None: ...
+def accept_any_name(value: AnyName) -> None: ...
+
+
+class NamedBase(models.Model):
+    name = models.TextField()
+
+    class Meta:
+        abstract = True
+
+
+class Contact(NamedBase):
+    name = models.CharField(max_length=200)
+
+
+class NumberedName(models.Model):
+    name = models.IntegerField()
+
+
+# pyright matches a protocol against the field, not what an instance reads:
+# https://github.com/typeddjango/django-stubs/issues/579
+def models_match_protocols_through_their_field_types(base: NamedBase) -> None:
+    accept_name(Contact())  # pyright: ignore[reportArgumentType]
+    accept_read_only_name(Contact())  # pyright: ignore[reportArgumentType]
+    accept_name(base)  # pyright: ignore[reportArgumentType]
+    accept_any_name(Contact())  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]  # ty: ignore[invalid-argument-type]
+    accept_name(NumberedName())  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]  # ty: ignore[invalid-argument-type]
+
+
+def flag() -> bool:
+    return False
+
+
+class UnionRecord(models.Model):
+    name = models.CharField[str, str](max_length=20) if flag() else models.TextField[str, str]()
+    different = models.CharField[str, str](max_length=20) if flag() else models.IntegerField[int, int]()
+
+
+# pyright has no Django support: https://github.com/typeddjango/django-stubs/issues/579
+# pyrefly reads these fields as plain descriptors, so it rejects any write to their union:
+# https://github.com/pyrefly-org/pyrefly/issues/5900
+def a_conditional_field_takes_writes_every_branch_accepts(record: UnionRecord) -> None:
+    assert_type(record.name, str)
+    assert_type(record.different, str | int)
+    record.name = "hello"  # pyrefly: ignore[bad-assignment]
+    record.name = object()  # type: ignore[assignment]  # pyright: ignore[reportAttributeAccessIssue]  # pyrefly: ignore[bad-assignment]  # ty: ignore[invalid-assignment]
+    # mypy accepts a write that only one branch accepts, it unions their set types
+    record.different = "hello"  # pyright: ignore[reportAttributeAccessIssue]  # pyrefly: ignore[bad-assignment]  # ty: ignore[invalid-assignment]
+    record.different = 1  # pyright: ignore[reportAttributeAccessIssue]  # pyrefly: ignore[bad-assignment]  # ty: ignore[invalid-assignment]
+    accept_name(record)  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 
 
 class AuthMixin(models.Model):
