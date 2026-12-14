@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Generic, Protocol, assert_type
+from typing import ClassVar, Generic, Protocol, assert_type
 
 from django.contrib.auth.models import AnonymousUser, Group
 from django.db import models
@@ -29,6 +29,14 @@ class Post(models.Model):
     def bulk_create_from_cls(cls) -> None:
         # mypy types an unannotated `cls` as `type[Post]`, not `type[Self]`: https://github.com/python/mypy/issues/14075
         cls.objects.bulk_create([cls()])  # type: ignore[list-item]
+
+
+class Place(models.Model):
+    objects: ClassVar[models.Manager[Place]] = models.Manager()
+
+
+class Restaurant(Place):
+    pass
 
 
 class Article(models.Model):
@@ -59,6 +67,14 @@ class UnparametrizedHolder(QuerySetHolder):  # pyright: ignore[reportMissingType
     queryset = Category.objects.all()
 
 
+class HasCategoryManager(Protocol):
+    objects: CategoryManager
+
+
+def first_category(model: HasCategoryManager) -> Category | None:
+    return model.objects.first()
+
+
 class PermissionAware(Protocol):
     groups: models.Manager[Group]
 
@@ -72,6 +88,13 @@ def default_manager_access_on_instance_is_banned() -> None:
     # `ModelBase.__getattr__` lives on the metaclass, so instances can't reach it. mypy sees the
     # per-model attribute the plugin declares instead, and rejects it through `BaseManager.__get__`
     Post().objects  # type: ignore[deprecated]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]  # ty: ignore[missing-attribute]
+
+
+def manager_assignment_on_instance_is_banned() -> None:
+    Restaurant().objects = Restaurant.objects  # type: ignore[misc, deprecated, assignment]  # pyright: ignore[reportAttributeAccessIssue]  # pyrefly: ignore[read-only]  # ty: ignore[invalid-attribute-access]
+    # pyright and ty only reject a manager annotated `ClassVar`.
+    # See https://github.com/typeddjango/django-stubs/issues/579 and https://github.com/astral-sh/ty/issues/1018.
+    Category().objects = Category.objects  # type: ignore[misc, deprecated, assignment]  # pyrefly: ignore[read-only]
 
 
 def manager_access_on_class_is_allowed() -> None:
@@ -108,6 +131,11 @@ def self_referential_manager_access_on_instance_is_banned() -> None:
 def manager_on_plain_class_is_allowed() -> None:
     assert_type(CategoryHolder().queryset, models.QuerySet[Category] | None)
     UnparametrizedHolder().queryset  # pyright: ignore[reportUnknownMemberType]
+
+
+def model_class_matches_manager_protocol() -> None:
+    # pyright requires a manager annotated `ClassVar`: https://github.com/typeddjango/django-stubs/issues/579
+    first_category(Category)  # pyright: ignore[reportArgumentType]
 
 
 def manager_on_protocol_is_allowed(user: PermissionAware) -> None:

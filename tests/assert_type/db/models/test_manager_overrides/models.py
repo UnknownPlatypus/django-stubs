@@ -5,7 +5,7 @@ Regression test for https://github.com/typeddjango/django-stubs/issues/578.
 
 from __future__ import annotations
 
-from typing import Any, assert_type
+from typing import Annotated, Any, Final, assert_type
 
 from django.db import models
 from typing_extensions import override
@@ -72,3 +72,26 @@ class Author(models.Model):
 
 def override_manager_create_with_incoherent_type_param() -> None:
     assert_type(Review.objects.create(), Review)
+
+
+# ---------------------------------------------------------------------------
+# A `Final` manager can't be redeclared or reassigned
+# ---------------------------------------------------------------------------
+
+
+class ShelfQuerySet(models.QuerySet["Shelf"]): ...
+
+
+class Shelf(models.Model):
+    books: Final[models.Manager[Shelf]] = models.Manager()
+    archived: Final[Annotated[models.Manager[Shelf], "Read-only"]] = models.Manager()
+
+
+class WallShelf(Shelf):
+    books = ShelfQuerySet.as_manager()  # type: ignore[misc]  # pyright: ignore[reportGeneralTypeIssues]  # pyrefly: ignore[bad-override]  # ty: ignore[override-of-final-variable]
+    archived = ShelfQuerySet.as_manager()  # type: ignore[misc]  # pyright: ignore[reportGeneralTypeIssues]  # pyrefly: ignore[bad-override]  # ty: ignore[override-of-final-variable]
+
+
+def final_manager_reassignment_is_banned() -> None:
+    # pyrefly misses it: https://github.com/pyrefly-org/pyrefly/pull/5978
+    Shelf.books = Shelf.books  # type: ignore[misc]  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[invalid-assignment]
