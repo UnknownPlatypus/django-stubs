@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 import uuid
-from typing import assert_type
+from typing import Any, Final, assert_type
 
 from django.db import models
 
-# pyright has no Django support: no automatic `id`, `pk` is `Any`, and each abstract base's own `Meta` conflicts.
+# pyright has no Django support: no automatic `id`, `pk` is `Any`, and each `Meta` must subclass the one it overrides.
 # See https://github.com/typeddjango/django-stubs/issues/579
 # pyrefly gives abstract models an automatic `id: int` that children inherit, so it misses every `.id` error below.
 # See https://github.com/pyrefly-org/pyrefly/issues/5899
@@ -46,6 +46,12 @@ class StillAbstract(AbstractBook):
         abstract = True
 
 
+# Django reads only the model's own `Meta`, it needn't subclass the parent's
+class OwnMeta(AbstractBook):
+    class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
+        ordering = ["title"]
+
+
 class Options:
     abstract = True
 
@@ -77,3 +83,62 @@ class UUIDBook(AbstractHasId, AbstractBook):  # pyright: ignore[reportIncompatib
 def inherited_primary_key_is_kept(book: UUIDBook) -> None:
     assert_type(book.id, uuid.UUID)
     assert_type(book.pk, uuid.UUID)  # pyright: ignore[reportAssertTypeFailure]
+
+
+# pyright only checks overrides of annotated attributes
+class BadName(AbstractBook):
+    title: int  # type: ignore[assignment]  # pyrefly: ignore[bad-override]  # ty: ignore[incompatible-attribute-override]
+
+
+class ActiveBase(models.Model):
+    is_active: bool | models.BooleanField[bool, bool]  # pyright: ignore[reportUninitializedInstanceVariable]
+
+    class Meta:
+        abstract = True
+
+
+class ActiveChild(ActiveBase):
+    # pyrefly reads the field types wrong: https://github.com/pyrefly-org/pyrefly/issues/5900
+    is_active = models.BooleanField()  # pyrefly: ignore[bad-override]
+
+
+class Counter(models.Model):
+    count = models.IntegerField()
+
+    class Meta:
+        abstract = True
+
+
+# pyrefly misses the three errors below: https://github.com/pyrefly-org/pyrefly/issues/5900
+class AnnotatedCounter(Counter):
+    def reset(self) -> None:
+        self.count: int = "123"  # type: ignore[assignment]  # pyright: ignore[reportAttributeAccessIssue]  # ty: ignore[invalid-assignment, incompatible-mutable-override]
+
+
+class FinalCounter(Counter):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        # pyright misses this read-only override of a writable field
+        self.count: Final[int] = 1  # type: ignore[misc]  # ty: ignore[incompatible-attribute-override]
+
+    def reset(self) -> None:
+        # ty misses this write
+        self.count = 2  # type: ignore[misc]  # pyright: ignore[reportAttributeAccessIssue]
+
+
+class BytesSetter(models.Model):
+    class Meta:
+        abstract = True
+
+    @property
+    def count(self) -> int:
+        return 1
+
+    @count.setter
+    def count(self, value: bytes) -> None:
+        pass
+
+
+# The field doesn't accept the `bytes` the property setter takes
+class BadFieldSetter(BytesSetter):
+    count = models.IntegerField()  # type: ignore[override]  # pyright: ignore[reportIncompatibleMethodOverride, reportAssignmentType]  # pyrefly: ignore[bad-override-mutable-attribute]  # ty: ignore[incompatible-property-override]
