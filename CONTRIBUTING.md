@@ -138,6 +138,19 @@ tests/assert_type/
     └── models.py
 ```
 
+### Django docs snippets
+
+`tests/docs_snippets/` holds the Python snippets of the Django documentation, one app per doc page.
+It is generated, don't edit it by hand: mypy checks it with `just mypy-docs-snippets`,
+and the errors it reported at generation time are kept as `# type: ignore[code]` comments.
+
+Regenerate it with `just docs-snippets` when:
+
+- a stub fix makes one of these ignores unused, the diff then shows the snippets the fix repairs,
+- the Django version is bumped, the diff then shows the new and changed doc examples.
+
+A new error in this directory means a stub change broke a documented usage.
+
 ### Debugging plugin code
 
 For yml tests, we use a dedicated [pytest plugin](https://github.com/typeddjango/pytest-mypy-plugins) that is by default

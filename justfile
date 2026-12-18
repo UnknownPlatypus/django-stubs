@@ -16,7 +16,7 @@ lint:
 
 # Run all checks before submitting a PR
 [group('dev')]
-pre-mr-check: lint typecheck-all mypy-self stubtest ext-test test
+pre-mr-check: lint typecheck-all mypy-self mypy-docs-snippets stubtest ext-test test
 
 # Remove mypy cache
 [group('dev')]
@@ -35,6 +35,16 @@ mypy-self:
 [group('typecheck')]
 mypy *files="tests/assert_type":
     uv run mypy {{ files }}
+
+# Run mypy on the snippets of the Django docs
+[group('typecheck')]
+mypy-docs-snippets:
+    uv run mypy --config-file tests/docs_snippets/mypy.ini tests/docs_snippets
+
+# Regenerate the snippets of the Django docs, after a Django bump or a stub fix
+[group('typecheck')]
+docs-snippets *args:
+    uv run python scripts/docs_snippets.py {{ args }}
 
 # Run pyright on test cases (default), or on the given files
 [group('typecheck')]

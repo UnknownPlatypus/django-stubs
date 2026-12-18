@@ -143,6 +143,7 @@ ignore-words-list = "aadd,acount,asend,indentity,nam"
 
 [tool.ruff]
 line-length = 120
+extend-exclude = ["tests/docs_snippets/*/"] # Generated from the Django docs
 
 [tool.ruff.lint]
 preview = true
