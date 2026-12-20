@@ -1287,10 +1287,8 @@ def get_annotated_type(
     annotated_model: TypeInfo | None
     if helpers.is_annotated_model(model_type.type):
         annotated_model = model_type.type
-        if model_type.args:
-            annotations = get_proper_type(model_type.args[0])
-            if isinstance(annotations, TypedDictType):
-                fields_dict = helpers.merge_typeddict(api, annotations, fields_dict)
+        if (annotations := helpers.get_annotations(model_type)) is not None:
+            fields_dict = helpers.merge_typeddict(api, annotations, fields_dict)
     else:
         annotated_model = helpers.lookup_fully_qualified_typeinfo(api, model_type.type.fullname + "@AnnotatedWith")
         if annotated_model is None and isinstance(api, SemanticAnalyzer):

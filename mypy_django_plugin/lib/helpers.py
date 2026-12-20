@@ -121,6 +121,14 @@ def is_annotated_model(model: TypeInfo) -> bool:
     return get_django_metadata(model).get("is_annotated_model", False)
 
 
+def get_annotations(model_type: Instance) -> TypedDictType | None:
+    """The annotations of `model_type` when it is a `Model@AnnotatedWith[annotations]`."""
+    if not is_annotated_model(model_type.type) or not model_type.args:
+        return None
+    annotations = get_proper_type(model_type.args[-1])
+    return annotations if isinstance(annotations, TypedDictType) else None
+
+
 def get_or_create_annotated_type(api: SemanticAnalyzer, model_info: TypeInfo, annotations_info: TypeInfo) -> TypeInfo:
     """Look up or create the `Model@AnnotatedWith` synthetic class for *model_info*."""
     annotated_model_name = model_info.name + "@AnnotatedWith"

@@ -227,7 +227,7 @@ def extract_proper_type_queryset_values_list(ctx: MethodContext, django_context:
         ctx.api.fail("'flat' and 'named' can't be used together", ctx.context)
         return default_return_type.copy_modified(args=[django_model.typ, AnyType(TypeOfAny.from_error)])
 
-    annotation_types = _get_annotation_field_types(django_model.typ) if django_model.is_annotated else {}
+    annotation_types = _get_annotation_field_types(django_model.typ)
     row_type = get_values_list_row_type(
         ctx,
         django_context,
@@ -501,9 +501,7 @@ def merge_annotations_from_custom_method(ctx: MethodContext, django_context: Dja
     if not (
         isinstance(default_return_type, Instance)
         and (ret_model := helpers.extract_model_type_from_queryset(default_return_type))
-        and helpers.is_annotated_model(ret_model.type)
-        and ret_model.args
-        and isinstance(new_td := get_proper_type(ret_model.args[0]), TypedDictType)
+        and (new_td := helpers.get_annotations(ret_model)) is not None
     ):
         return ctx.default_return_type
 
@@ -523,11 +521,8 @@ def resolve_field_lookups(lookup_exprs: Sequence[Expression], django_context: Dj
 
 def _get_annotation_field_types(model_type: Instance) -> dict[str, MypyType]:
     """Extract annotation field types from an annotated model's TypedDict type argument."""
-    if model_type.args:
-        annotations = get_proper_type(model_type.args[0])
-        if isinstance(annotations, TypedDictType):
-            return dict(annotations.items)
-    return {}
+    annotations = helpers.get_annotations(model_type)
+    return dict(annotations.items) if annotations is not None else {}
 
 
 def extract_proper_type_queryset_values(ctx: MethodContext, django_context: DjangoContext) -> MypyType:
@@ -548,7 +543,7 @@ def extract_proper_type_queryset_values(ctx: MethodContext, django_context: Djan
     if field_lookups is None:
         return AnyType(TypeOfAny.from_error)
 
-    annotation_types = _get_annotation_field_types(django_model.typ) if django_model.is_annotated else {}
+    annotation_types = _get_annotation_field_types(django_model.typ)
 
     # Bare `.values()` case
     if len(field_lookups) == 0 and not ctx.args[1]:
