@@ -324,7 +324,7 @@ def create_manager_class(
         raise helpers.IncompleteDefnException
 
     return helpers.build_reparametrized_subclass(
-        api.modules[api.cur_mod_id], base_manager_info, name, unique_name=with_unique_name, line=line
+        api.modules[api.cur_mod_id], [base_manager_info], name, unique_name=with_unique_name, line=line
     )
 
 

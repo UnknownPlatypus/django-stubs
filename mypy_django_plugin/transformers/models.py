@@ -162,7 +162,7 @@ class ModelClassInitializer:
             return None
 
         manager_info = helpers.build_reparametrized_subclass(
-            self.current_module, base_manager_info, name, unique_name=True
+            self.current_module, [base_manager_info], name, unique_name=True
         )
         manager_info.fallback_to_any = True
 
@@ -202,7 +202,7 @@ class ModelClassInitializer:
             return None
 
         queryset_info = helpers.build_reparametrized_subclass(
-            self.current_module, base_queryset_info, name, unique_name=True
+            self.current_module, [base_queryset_info], name, unique_name=True
         )
         queryset_info.metadata["django"] = {
             "any_fallback_queryset": True,
@@ -227,6 +227,8 @@ class AddAnnotateUtilities(ModelClassInitializer):
 
         class MyModel@AnnotatedWith(MyModel, django_stubs_ext.Annotations[_Annotations_co]):
             ...
+
+    A generic model keeps its type vars: `MyModel@AnnotatedWith(MyModel[_T], Annotations[_Annotations_co])`.
     """
 
     @override
@@ -1284,21 +1286,20 @@ def get_annotated_type(
         fields_dict = fields_dict.copy_modified(is_closed=False)
     extra_attrs = helpers.merge_extra_attrs(model_type.extra_attrs, new_attrs=fields_dict.items)
 
-    annotated_model: TypeInfo | None
     if helpers.is_annotated_model(model_type.type):
-        annotated_model = model_type.type
         if (annotations := helpers.get_annotations(model_type)) is not None:
             fields_dict = helpers.merge_typeddict(api, annotations, fields_dict)
-    else:
-        annotated_model = helpers.lookup_fully_qualified_typeinfo(api, model_type.type.fullname + "@AnnotatedWith")
-        if annotated_model is None and isinstance(api, SemanticAnalyzer):
-            # Create @AnnotatedWith lazily when it doesn't exist yet. This happens when
-            # WithAnnotations is used with a TypeVar whose upper bound is a model that
-            # hasn't been processed by AddAnnotateUtilities (e.g. the base Model class).
-            annotations_info = helpers.lookup_fully_qualified_typeinfo(api, ANNOTATIONS_FULLNAME)
-            if annotations_info is not None:
-                annotated_model = helpers.get_or_create_annotated_type(api, model_type.type, annotations_info)
+        return Instance(model_type.type, [*model_type.args[:-1], fields_dict], extra_attrs=extra_attrs)
+
+    annotated_model = helpers.lookup_fully_qualified_typeinfo(api, model_type.type.fullname + "@AnnotatedWith")
+    if annotated_model is None and isinstance(api, SemanticAnalyzer):
+        # Create @AnnotatedWith lazily when it doesn't exist yet. This happens when
+        # WithAnnotations is used with a TypeVar whose upper bound is a model that
+        # hasn't been processed by AddAnnotateUtilities (e.g. the base Model class).
+        annotations_info = helpers.lookup_fully_qualified_typeinfo(api, ANNOTATIONS_FULLNAME)
+        if annotations_info is not None:
+            annotated_model = helpers.get_or_create_annotated_type(api, model_type.type, annotations_info)
 
     if annotated_model is None:
         return model_type
-    return Instance(annotated_model, [fields_dict], extra_attrs=extra_attrs)
+    return Instance(annotated_model, [*model_type.args, fields_dict], extra_attrs=extra_attrs)

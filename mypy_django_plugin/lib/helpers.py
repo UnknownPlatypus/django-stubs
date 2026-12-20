@@ -122,7 +122,7 @@ def is_annotated_model(model: TypeInfo) -> bool:
 
 
 def get_annotations(model_type: Instance) -> TypedDictType | None:
-    """The annotations of `model_type` when it is a `Model@AnnotatedWith[annotations]`."""
+    """The annotations of `model_type` when it is a `Model@AnnotatedWith[*model_args, annotations]`."""
     if not is_annotated_model(model_type.type) or not model_type.args:
         return None
     annotations = get_proper_type(model_type.args[-1])
@@ -134,15 +134,9 @@ def get_or_create_annotated_type(api: SemanticAnalyzer, model_info: TypeInfo, an
     annotated_model_name = model_info.name + "@AnnotatedWith"
     annotated_model = lookup_fully_qualified_typeinfo(api, model_info.fullname + "@AnnotatedWith")
     if annotated_model is None:
-        model_type = model_instance(model_info)
-        annotations_type = fill_typevars(annotations_info)
-        assert isinstance(annotations_type, Instance)
-        model_module = api.modules[model_info.module_name]
-        annotated_model = add_new_class_for_module(
-            model_module, name=annotated_model_name, bases=[model_type, annotations_type]
+        annotated_model = build_reparametrized_subclass(
+            api.modules[model_info.module_name], [model_info, annotations_info], annotated_model_name, unique_name=True
         )
-        annotated_model.defn.type_vars = annotations_info.defn.type_vars
-        annotated_model.add_type_vars()
         mark_as_annotated_model(annotated_model)
     return annotated_model
 
@@ -476,18 +470,21 @@ def add_new_class_for_module(
 
 
 def build_reparametrized_subclass(
-    module: MypyFile, base_info: TypeInfo, name: str, *, unique_name: bool, line: int = -1
+    module: MypyFile, base_infos: Sequence[TypeInfo], name: str, *, unique_name: bool, line: int = -1
 ) -> TypeInfo:
     """
-    Create a `TypeInfo` subclassing generic `base_info`, generic over the same type vars.
+    Create a `TypeInfo` subclassing the generic `base_infos`, generic over the same type vars.
     """
-    base_instance = fill_typevars(base_info)
-    assert isinstance(base_instance, Instance)
+    bases = []
+    for base_info in base_infos:
+        base_instance = fill_typevars(base_info)
+        assert isinstance(base_instance, Instance)
+        bases.append(base_instance)
     if unique_name:
-        info = add_new_class_for_module(module, name, bases=[base_instance])
+        info = add_new_class_for_module(module, name, bases=bases)
     else:
-        info = create_type_info(name, module.fullname, bases=[base_instance])
-    info.defn.type_vars = base_info.defn.type_vars.copy()
+        info = create_type_info(name, module.fullname, bases=bases)
+    info.defn.type_vars = [type_var for base_info in base_infos for type_var in base_info.defn.type_vars]
     info.add_type_vars()
     info.set_line(line)
     info.defn.set_line(line)

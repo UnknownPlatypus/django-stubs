@@ -43,3 +43,37 @@
                     author = models.ForeignKey(Author, on_delete=models.CASCADE)
                     parent = models.ForeignKey("self", on_delete=models.CASCADE)
                     published = models.DateField()
+
+# Regression test for #3946
+-   case: with_annotations_keeps_generic_model_type_args
+    main: |
+        from typing import TypedDict, reveal_type
+        from django.db.models import QuerySet, Value
+        from django_stubs_ext import WithAnnotations
+        from myapp.models import Child, Parent
+
+        class Newest(TypedDict):
+            newest: int
+
+        def annotated(row: WithAnnotations[Parent[Child], Newest]) -> None:
+            reveal_type(row)  # N: Revealed type is "myapp.models.Parent@AnnotatedWith[myapp.models.Child, TypedDict(main.Newest, {'newest': int})]"
+            reveal_type(row.first())  # N: Revealed type is "myapp.models.Child"
+            reveal_type(row.newest)  # N: Revealed type is "int"
+
+        def annotated_again(rows: QuerySet[WithAnnotations[Parent[Child], Newest]]) -> None:
+            reveal_type(rows.annotate(foo=Value(1)).get())  # N: Revealed type is "myapp.models.Parent@AnnotatedWith[myapp.models.Child, TypedDict({'newest': int, 'foo': Any})]"
+    installed_apps:
+        - myapp
+    files:
+        -   path: myapp/__init__.py
+        -   path: myapp/models.py
+            content: |
+                from typing import Generic, TypeVar
+                from django.db import models
+
+                C = TypeVar("C", bound=models.Model, covariant=True)
+
+                class Parent(models.Model, Generic[C]):
+                    def first(self) -> C: raise NotImplementedError
+
+                class Child(models.Model): ...
