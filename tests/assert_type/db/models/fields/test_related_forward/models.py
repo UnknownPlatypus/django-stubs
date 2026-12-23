@@ -74,3 +74,23 @@ class Annotated(models.Model):
 
 def annotation_matching_the_call_is_kept() -> None:
     assert_type(Annotated().editor, Author | None)
+
+
+class BookAnnotations:
+    author_id: int  # pyright: ignore[reportUninitializedInstanceVariable]
+
+
+class InheritedAuthorId(BookAnnotations, models.Model):
+    author = models.ForeignKey("Author", on_delete=models.CASCADE)
+
+
+class OwnAuthorId(models.Model):
+    author = models.ForeignKey("Author", on_delete=models.CASCADE)
+    author_id: int  # pyright: ignore[reportUninitializedInstanceVariable]
+
+
+def declared_foreign_key_id_is_kept(inherited: InheritedAuthorId, own: OwnAuthorId) -> None:
+    assert_type(inherited.author_id, int)
+    inherited.author_id = "1"  # type: ignore[assignment]  # pyright: ignore[reportAttributeAccessIssue]  # pyrefly: ignore[bad-assignment]  # ty: ignore[invalid-assignment]
+    assert_type(own.author_id, int)
+    own.author_id = "1"  # type: ignore[assignment]  # pyright: ignore[reportAttributeAccessIssue]  # pyrefly: ignore[bad-assignment]  # ty: ignore[invalid-assignment]

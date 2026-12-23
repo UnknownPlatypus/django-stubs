@@ -338,6 +338,12 @@ class AddPrimaryKeyAlias(AddDefaultPrimaryKey):
 
 
 class AddRelatedModelsId(ModelClassInitializer):
+    def add_attname(self, name: str, typ: MypyType) -> None:
+        sym = self.model_classdef.info.get(name)
+        # Keep an annotated attname, an assigned or plugin-added one is `is_inferred`
+        if sym is None or not isinstance(sym.node, Var) or sym.node.is_inferred:
+            self.add_new_var_to_model_class(name, typ)
+
     @override
     def run_with_model_cls(self, model_cls: type[Model]) -> None:
         for field in self.django_context.get_model_foreign_keys(model_cls):
@@ -352,7 +358,7 @@ class AddRelatedModelsId(ModelClassInitializer):
                     f"Cannot find model {field.related_model!r} referenced in field {field.name!r}",
                     ctx=error_context,
                 )
-                self.add_new_var_to_model_class(field.attname, AnyType(TypeOfAny.explicit))
+                self.add_attname(field.attname, AnyType(TypeOfAny.explicit))
                 continue
 
             if related_model_cls._meta.abstract:
@@ -374,7 +380,7 @@ class AddRelatedModelsId(ModelClassInitializer):
             )
             if not field.null:
                 set_type = remove_optional(set_type)
-            self.add_new_var_to_model_class(field.attname, Instance(field_info, [set_type, get_type]))
+            self.add_attname(field.attname, Instance(field_info, [set_type, get_type]))
 
 
 class AddCustomAttnames(ModelClassInitializer):
