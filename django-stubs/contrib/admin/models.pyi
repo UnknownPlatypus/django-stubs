@@ -41,7 +41,9 @@ class LogEntryManager(models.Manager[_LogEntryT]):
 class LogEntry(models.Model):
     action_time: models.DateTimeField[str | dt.datetime | dt.date, dt.datetime]
     user: models.ForeignKey[_User, _User]
+    user_id: Any
     content_type: models.ForeignKey[ContentType | None, ContentType | None]
+    content_type_id: int | None
     object_id: models.TextField[str | None, str | None]
     object_repr: models.CharField[str | int, str]
     action_flag: models.PositiveSmallIntegerField[float | int | str, int]
