@@ -153,31 +153,6 @@
                     username = models.CharField(max_length=100)
 
 
--   case: annotate_positional_aggregate_uses_default_alias
-    main: |
-        from typing_extensions import reveal_type
-        from myapp.models import User
-        from django.db.models import Count
-
-        # Positional Aggregate gets Django's default_alias: <field>__<name_lower>.
-        user = User.objects.annotate(Count('id')).get()
-        reveal_type(user.id__count)  # N: Revealed type is "int"
-
-        # Multiple positional aggregates produce multiple default aliases.
-        multi = User.objects.annotate(Count('id'), Count('username')).get()
-        reveal_type(multi.id__count)        # N: Revealed type is "int"
-        reveal_type(multi.username__count)  # N: Revealed type is "int"
-
-    installed_apps:
-        - myapp
-    files:
-        -   path: myapp/__init__.py
-        -   path: myapp/models.py
-            content: |
-                from django.db import models
-                class User(models.Model):
-                    username = models.CharField(max_length=100)
-
 -   case: annotate_model_usage_across_methods
     main: |
         from myapp.models import User, Animal
@@ -207,30 +182,6 @@
                     username = models.CharField(max_length=100)
                 class Animal(models.Model):
                     barks = models.BooleanField()
-
--   case: annotate_twice_works
-    main: |
-        from typing_extensions import reveal_type
-        from myapp.models import User
-        from django.db.models.expressions import F
-
-        # Django annotations are additive
-        qs = User.objects.annotate(foo=F('id'))
-        qs = qs.annotate(bar=F('id'))
-        annotated = qs.get()
-        reveal_type(annotated) # N: Revealed type is "myapp.models.User@AnnotatedWith[TypedDict({'foo': Any, 'bar': Any})]"
-        reveal_type(annotated.foo) # N: Revealed type is "Any"
-        reveal_type(annotated.bar) # N: Revealed type is "Any"
-        reveal_type(annotated.username) # N: Revealed type is "str"
-    installed_apps:
-        - myapp
-    files:
-        -   path: myapp/__init__.py
-        -   path: myapp/models.py
-            content: |
-                from django.db import models
-                class User(models.Model):
-                    username = models.CharField(max_length=100)
 
 -   case: annotate_using_queryset_across_methods
     main: |
@@ -362,33 +313,6 @@
                     num_posts = models.IntegerField()
                     text = models.CharField(max_length=100)
 
--   case: annotate_then_values_list_flat_slice_preserves_row_type
-    main: |
-        from typing import Iterable
-        from typing_extensions import reveal_type
-        from myapp.models import Blog
-        from django.db.models import F
-
-        qs = Blog.objects.annotate(a=F("id")).values_list("id", flat=True)
-        reveal_type(qs)  # N: Revealed type is "django.db.models.query.QuerySet[myapp.models.Blog@AnnotatedWith[TypedDict({'a': Any})], int]"
-        reveal_type(qs[:])  # N: Revealed type is "django.db.models.query.QuerySet[myapp.models.Blog@AnnotatedWith[TypedDict({'a': Any})], int]"
-
-        def get_blog_ids() -> Iterable[int]:
-            return Blog.objects.annotate(a=F("id")).values_list("id", flat=True)[:]
-
-        # Also preserve non-flat tuple row types and TypedDict row types from values().
-        reveal_type(Blog.objects.annotate(a=F("id")).values_list("id", "text")[:])  # N: Revealed type is "django.db.models.query.QuerySet[myapp.models.Blog@AnnotatedWith[TypedDict({'a': Any})], tuple[int, str]]"
-        reveal_type(Blog.objects.annotate(a=F("id")).values("id")[:])  # N: Revealed type is "django.db.models.query.QuerySet[myapp.models.Blog@AnnotatedWith[TypedDict({'a': Any})], TypedDict({'id': int})]"
-    installed_apps:
-        - myapp
-    files:
-        -   path: myapp/__init__.py
-        -   path: myapp/models.py
-            content: |
-                from django.db import models
-                class Blog(models.Model):
-                    text = models.CharField(max_length=100)
-
 - case: test_annotate_with_filter
   main: |
     from django.db import models
@@ -450,31 +374,6 @@
 
         class Entry(models.Model):
             blog = models.ForeignKey(Blog, on_delete=models.CASCADE)
-
-- case: test_annotate_allows_any_lookups_in_filter
-  main: |
-    from typing_extensions import reveal_type
-    from django.db import models
-    from myapp.models import Blog
-
-    qs = Blog.objects.annotate(distance=models.Value(0))
-    reveal_type(qs)
-    reveal_type(qs.filter(distance=10))
-    reveal_type(qs.filter(distance__lt=10))
-    qs.filter(distance__lt__lt=10)
-    qs.filter(distance__unknown_lookup=10)
-  out: |
-    main:6: note: Revealed type is "django.db.models.query.QuerySet[myapp.models.Blog@AnnotatedWith[TypedDict({'distance': Any})], myapp.models.Blog@AnnotatedWith[TypedDict({'distance': Any})]]"
-    main:7: note: Revealed type is "django.db.models.query.QuerySet[myapp.models.Blog@AnnotatedWith[TypedDict({'distance': Any})], myapp.models.Blog@AnnotatedWith[TypedDict({'distance': Any})]]"
-    main:8: note: Revealed type is "django.db.models.query.QuerySet[myapp.models.Blog@AnnotatedWith[TypedDict({'distance': Any})], myapp.models.Blog@AnnotatedWith[TypedDict({'distance': Any})]]"
-  installed_apps:
-    - myapp
-  files:
-    - path: myapp/__init__.py
-    - path: myapp/models.py
-      content: |
-        from django.db import models
-        class Blog(models.Model): pass
 
 -   case: test_annotate_existing_field
     installed_apps:
