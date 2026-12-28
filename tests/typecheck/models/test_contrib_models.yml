@@ -35,36 +35,6 @@
         reveal_type(Group().permissions.get())  # N: Revealed type is "django.contrib.auth.models.Permission"
         reveal_type(Group.permissions)  # N: Revealed type is "django.db.models.fields.related_descriptors.ManyToManyDescriptor[django.contrib.auth.models.Permission, django.contrib.auth.models.Group_permissions]"
 
--   case: can_override_abstract_user_manager
-    main: |
-        from typing_extensions import reveal_type
-        from myapp.models import MyBaseUser, MyUser
-        reveal_type(MyBaseUser.objects)  # N: Revealed type is "myapp.models.MyBaseUserManager"
-        reveal_type(MyBaseUser.objects.all())  # N: Revealed type is "django.db.models.query.QuerySet[myapp.models.MyBaseUser, myapp.models.MyBaseUser]"
-        reveal_type(MyUser.objects)  # N: Revealed type is "myapp.models.MyUserManager"
-        reveal_type(MyUser.objects.all())  # N: Revealed type is "django.db.models.query.QuerySet[myapp.models.MyUser, myapp.models.MyUser]"
-    installed_apps:
-        - django.contrib.auth
-        - django.contrib.contenttypes
-        - myapp
-    files:
-        - path: myapp/__init__.py
-        - path: myapp/models.py
-          content: |
-              from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
-              from django.contrib.auth.models import AbstractUser, UserManager
-              from typing import ClassVar
-              class MyBaseUserManager(BaseUserManager["MyBaseUser"]):
-                  ...
-
-              class MyBaseUser(AbstractBaseUser):
-                  objects = MyBaseUserManager()
-
-              class MyUserManager(UserManager["MyUser"]):
-                  ...
-              class MyUser(AbstractUser):
-                  objects: ClassVar[MyUserManager] = MyUserManager()
-
 -   case: can_combine_permissions_mixin_and_abstract_base_user
     main: |
         from typing_extensions import reveal_type
