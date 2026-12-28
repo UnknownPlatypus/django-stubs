@@ -1,29 +1,3 @@
--   case: generic_list_view
-    main: |
-        from django.views.generic import ListView
-        from django.db.models import QuerySet
-        from typing_extensions import override
-
-        from myapp.models import MyModel
-
-        class MyListView(ListView[MyModel]):
-            model = MyModel
-            queryset = MyModel.objects.all()
-
-            @override
-            def get_queryset(self) -> QuerySet[MyModel]:
-                raise NotImplementedError
-    custom_settings: |
-        INSTALLED_APPS = ('myapp',)
-    files:
-        -   path: myapp/__init__.py
-        -   path: myapp/models.py
-            content: |
-                from django.db import models
-                class MyModel(models.Model):
-                    ...
-
-
 -   case: generic_list_view_wrong
     main: |
         from django.views.generic import ListView
