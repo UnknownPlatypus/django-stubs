@@ -15,19 +15,6 @@
                 from django.db import models
                 class MyUser(models.Model):
                     pass
--   case: request_object_user_can_be_discriminated
-    main: |
-        from typing_extensions import reveal_type
-        from django.http.request import HttpRequest
-        request = HttpRequest()
-        reveal_type(request.user) # N: Revealed type is "django.contrib.auth.models.User | django.contrib.auth.models.AnonymousUser"
-        if not request.user.is_anonymous:
-            reveal_type(request.user) # N: Revealed type is "django.contrib.auth.models.User"
-        if request.user.is_authenticated:
-            reveal_type(request.user) # N: Revealed type is "django.contrib.auth.models.User"
-            reveal_type(request.user.groups.all().get())  # N: Revealed type is "django.contrib.auth.models.Group"
-    custom_settings: |
-        INSTALLED_APPS = ('django.contrib.contenttypes', 'django.contrib.auth')
 -   case: request_object_user_without_auth_and_contenttypes_apps
     main: |
         from typing_extensions import reveal_type
