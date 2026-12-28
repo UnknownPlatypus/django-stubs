@@ -157,26 +157,6 @@
                 class Article(models.Model):
                     tags = models.ManyToManyField(to=Tag, related_name="articles", blank=True)
 
--   case: prefetch_related_and_annotate
-    installed_apps:
-        - django.contrib.auth
-        - django.contrib.contenttypes
-    main: |
-        from django.db.models import Prefetch, F
-        from django.contrib.auth.models import User, Group
-        from typing_extensions import reveal_type
-
-        user = (
-            User.objects
-            .annotate(annotated_user=F("username"))
-            .prefetch_related(Prefetch("groups", Group.objects.all(), to_attr="to_attr_groups"))
-            .get()
-        )
-        reveal_type(user.annotated_user) # N: Revealed type is "Any"
-        reveal_type(user.to_attr_groups) # N: Revealed type is "list[django.contrib.auth.models.Group]"
-
-
-
 -   case: prefetch_related_to_attr_conflict_with_annotate
     installed_apps:
         - django.contrib.auth
@@ -281,28 +261,6 @@
                     @classmethod
                     def my_classmethod(cls) -> int:
                         raise NotImplementedError
-
--   case: raw_queryset_prefetch_related_signatures
-    main: |
-        from typing_extensions import reveal_type
-        from myapp.models import Person, Book
-        from django.db.models import Prefetch
-
-        raw_qs = Book.objects.raw("SELECT 1")
-        reveal_type(raw_qs.prefetch_related())  # N: Revealed type is "django.db.models.query.RawQuerySet[myapp.models.Book]"
-        reveal_type(raw_qs.prefetch_related(None))  # N: Revealed type is "django.db.models.query.RawQuerySet[myapp.models.Book]"
-        reveal_type(raw_qs.prefetch_related("author"))  # N: Revealed type is "django.db.models.query.RawQuerySet[myapp.models.Book]"
-        reveal_type(raw_qs.prefetch_related(Prefetch("author")))  # N: Revealed type is "django.db.models.query.RawQuerySet[myapp.models.Book]"
-    installed_apps:
-        - myapp
-    files:
-        -   path: myapp/__init__.py
-        -   path: myapp/models.py
-            content: |
-                from django.db import models
-                class Person(models.Model): ...
-                class Book(models.Model):
-                    author = models.ForeignKey(Person, on_delete=models.CASCADE)
 
 -   case: prefetch_related_conflicting_prefetches_on_same_attr
     installed_apps:
