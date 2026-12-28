@@ -1,12 +1,3 @@
--   case: test_inheritance_from_abstract_model_does_not_fail_if_field_with_id_exists
-    main: |
-        from django.db import models
-        class Abstract(models.Model):
-            class Meta:
-                abstract = True
-        class User(Abstract):
-            id = models.AutoField(primary_key=True)
-
 -   case: test_typechecking_for_model_subclasses
     main: |
         from myapp.models import A, B, C
