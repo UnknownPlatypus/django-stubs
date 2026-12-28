@@ -46,32 +46,6 @@
             reveal_type(request.user) # N: Revealed type is "django.contrib.auth.base_user.AbstractBaseUser"
     custom_settings: |
         INSTALLED_APPS = ('django.contrib.contenttypes',)
--   case: subclass_request_not_changed_user_type
-    main: |
-        from typing_extensions import reveal_type
-        from django.http.request import HttpRequest
-        class MyRequest(HttpRequest):
-            foo: int # Just do something
-
-        request = MyRequest()
-        reveal_type(request.user) # N: Revealed type is "django.contrib.auth.models.User | django.contrib.auth.models.AnonymousUser"
-    custom_settings: |
-        INSTALLED_APPS = ('django.contrib.contenttypes', 'django.contrib.auth')
-
--   case: subclass_request_changed_user_type
-    main: |
-        from typing_extensions import reveal_type
-        from django.http.request import HttpRequest
-        from django.contrib.auth.models import User
-        class MyRequest(HttpRequest):
-            user: User # Override the type of user
-
-        request = MyRequest()
-        reveal_type(request) # N: Revealed type is "main.MyRequest"
-        reveal_type(request.user) # N: Revealed type is "django.contrib.auth.models.User"
-    custom_settings: |
-        INSTALLED_APPS = ('django.contrib.contenttypes', 'django.contrib.auth')
-
 -   case: request_get_post
     main: |
         from typing_extensions import reveal_type

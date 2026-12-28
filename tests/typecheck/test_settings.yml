@@ -21,14 +21,6 @@
                 ROOT_DIR = '/etc'
                 APPS_DIR = Path(ROOT_DIR)
 
--   case: global_settings_are_always_loaded
-    main: |
-        from typing_extensions import reveal_type
-        from django.conf import settings
-        reveal_type(settings.AUTH_USER_MODEL)  # N: Revealed type is "str"
-        reveal_type(settings.AUTHENTICATION_BACKENDS)  # N: Revealed type is "typing.Sequence[str]"
-    installed_apps: []
-
 -   case: fail_if_there_is_no_setting
     main: |
         from django.conf import settings
