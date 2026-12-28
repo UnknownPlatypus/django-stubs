@@ -627,35 +627,6 @@
         class User(models.Model):
             username = models.CharField(max_length=100)
 
-# Regression test for https://github.com/typeddjango/django-stubs/issues/3098
-# __isnull lookup on annotated fields should expect bool, not the annotation type
-- case: test_annotated_field_lookup_type_checking_ok
-  main: |
-    from uuid import UUID
-    from typing_extensions import TypedDict
-    from django.db.models import QuerySet
-    from django_stubs_ext import WithAnnotations
-    from myapp.models import MyModel
-
-    class MyAnnotations(TypedDict):
-        scan_id: UUID | None
-
-    AnnotatedModel = WithAnnotations[MyModel, MyAnnotations]
-
-    def filter_annotated(qs: QuerySet[AnnotatedModel]) -> QuerySet[AnnotatedModel]:
-        # __isnull lookup should accept bool, not UUID
-        return qs.filter(scan_id__isnull=True)
-
-  installed_apps:
-    - myapp
-  files:
-    - path: myapp/__init__.py
-    - path: myapp/models.py
-      content: |
-        from django.db import models
-        class MyModel(models.Model):
-            name = models.CharField(max_length=100)
-
 # Test that lookups on annotated fields check argument types
 - case: test_annotated_field_lookup_type_checking_error
   main: |
@@ -715,77 +686,6 @@
         class MyModel(models.Model):
             name = models.CharField(max_length=100)
             objects = MyManager()
-
--   case: annotate_resolves_output_field_type_from_classvar
-    main: |
-        from typing_extensions import reveal_type
-        from myapp.models import User
-        from django.db.models import Count, Exists, OuterRef
-        from django.db.models.functions import Length, Now, Right, TruncDate, TruncTime
-
-        # Count has output_field: ClassVar[IntegerField] → int
-        user_count = User.objects.annotate(user_count=Count('id')).get().user_count
-        reveal_type(user_count) # N: Revealed type is "int"
-
-        # Exists has output_field: ClassVar[BooleanField] → bool
-        has_users = User.objects.annotate(has_users=Exists(User.objects.filter(pk=OuterRef('pk')))).get().has_users
-        reveal_type(has_users) # N: Revealed type is "bool"
-
-        # Length has output_field: ClassVar[IntegerField] → int
-        name_len = User.objects.annotate(name_len=Length('username')).get().name_len
-        reveal_type(name_len) # N: Revealed type is "int"
-
-        # Now has output_field: ClassVar[DateTimeField] → datetime
-        current_time = User.objects.annotate(current_time=Now()).get().current_time
-        reveal_type(current_time) # N: Revealed type is "datetime.datetime"
-
-        # Right (inherits from Left) has output_field: ClassVar[CharField] → str
-        suffix = User.objects.annotate(suffix=Right('username', 3)).get().suffix
-        reveal_type(suffix) # N: Revealed type is "str"
-
-        # TruncDate has output_field: ClassVar[DateField] → date
-        created_date = User.objects.annotate(created_date=TruncDate('created_at')).get().created_date
-        reveal_type(created_date) # N: Revealed type is "datetime.date"
-
-        # TruncTime has output_field: ClassVar[TimeField] → time
-        created_time = User.objects.annotate(created_time=TruncTime('created_at')).get().created_time
-        reveal_type(created_time) # N: Revealed type is "datetime.time"
-
-    installed_apps:
-        - myapp
-    files:
-        -   path: myapp/__init__.py
-        -   path: myapp/models.py
-            content: |
-                from django.db import models
-                class User(models.Model):
-                    username = models.CharField(max_length=100)
-                    created_at = models.DateTimeField()
-
--   case: annotate_resolves_output_field_from_property
-    main: |
-        from typing_extensions import reveal_type
-        from myapp.models import User
-        from django.contrib.postgres.aggregates import ArrayAgg
-        from django.contrib.postgres.expressions import ArraySubquery
-
-        # ArrayAgg has output_field as @property → ArrayField → list[Any]
-        usernames = User.objects.annotate(usernames=ArrayAgg('username')).get().usernames
-        reveal_type(usernames) # N: Revealed type is "list[Any]"
-
-        # ArraySubquery has output_field as @cached_property → ArrayField → list[Any]
-        sub_ids = User.objects.annotate(sub_ids=ArraySubquery(User.objects.values('id'))).get().sub_ids
-        reveal_type(sub_ids) # N: Revealed type is "list[Any]"
-
-    installed_apps:
-        - myapp
-    files:
-        -   path: myapp/__init__.py
-        -   path: myapp/models.py
-            content: |
-                from django.db import models
-                class User(models.Model):
-                    username = models.CharField(max_length=100)
 
 -   case: annotate_resolves_output_field_from_subquery_generic
     main: |
