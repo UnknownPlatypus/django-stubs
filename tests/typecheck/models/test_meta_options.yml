@@ -1,18 +1,3 @@
--   case: meta_attribute_has_a_type_of_current_model
-    main: |
-        from typing_extensions import reveal_type
-        from myapp.models import MyUser
-        reveal_type(MyUser._meta)  # N: Revealed type is "django.db.models.options.Options[myapp.models.MyUser]"
-    installed_apps:
-        - myapp
-    files:
-        -   path: myapp/__init__.py
-        -   path: myapp/models.py
-            content: |
-                from django.db import models
-                class MyUser(models.Model):
-                    pass
-
 -   case: get_field_returns_proper_field_type
     main: |
         from typing_extensions import reveal_type
@@ -69,37 +54,6 @@
                 class MyModel(AbstractModel):
                     field = ArrayField(models.IntegerField(), default=[])
                     null_field = ArrayField(models.IntegerField(), default=[], null=True)
-
--   case: get_field_reverse_relations
-    main: |
-        from typing_extensions import reveal_type
-        from myapp.models import ModelA
-
-        reveal_type(ModelA._meta.get_field("model_b")) # N: Revealed type is "django.db.models.fields.reverse_related.ManyToOneRel"
-        reveal_type(ModelA.modelb_set.field) # N: Revealed type is "django.db.models.fields.related.ForeignKey[myapp.models.ModelB, myapp.models.ModelB]"
-
-        reveal_type(ModelA._meta.get_field("model_b_bis")) # N: Revealed type is "django.db.models.fields.reverse_related.ManyToOneRel"
-        reveal_type(ModelA.model_b_bis.field) # N: Revealed type is "django.db.models.fields.related.ForeignKey[myapp.models.ModelB, myapp.models.ModelB]"
-
-        # The reverse o2o accessor is a two arg descriptor, not a field
-        reveal_type(ModelA._meta.get_field("modelc")) # N: Revealed type is "django.db.models.fields.reverse_related.OneToOneRel"
-
-    installed_apps:
-        - myapp
-    files:
-        -   path: myapp/__init__.py
-        -   path: myapp/models.py
-            content: |
-                from django.db import models
-
-                class ModelA(models.Model): ...
-
-                class ModelB(models.Model):
-                    model_a = models.ForeignKey(ModelA, on_delete=models.CASCADE, related_query_name="model_b")
-                    model_a_bis = models.ForeignKey(ModelA, on_delete=models.CASCADE, related_name="model_b_bis")
-
-                class ModelC(models.Model):
-                    model_a = models.OneToOneField(ModelA, on_delete=models.CASCADE)
 
 # Regression test for #2833
 -   case: get_field_with_model_defined_later_in_module

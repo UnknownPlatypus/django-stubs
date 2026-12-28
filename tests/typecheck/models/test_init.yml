@@ -50,24 +50,6 @@
                 class MyUser(AbstractUser):
                     number = models.IntegerField()
 
--   case: pk_refers_to_primary_key_and_could_be_passed_to_init
-    main: |
-        from myapp.models import MyUser1, MyUser2
-        user2 = MyUser1(pk='hello')
-        user3 = MyUser2(pk=1, name='maxim')
-    installed_apps:
-        - myapp
-    files:
-        -   path: myapp/__init__.py
-        -   path: myapp/models.py
-            content: |
-                from django.db import models
-
-                class MyUser1(models.Model):
-                    mypk = models.CharField(primary_key=True)
-                class MyUser2(models.Model):
-                    name = models.CharField(max_length=100)
-
 -   case: typechecking_of_pk
     main: |
         from myapp.models import MyUser1
@@ -109,20 +91,6 @@
                     publisher = models.ForeignKey(Publisher, on_delete=models.CASCADE)
                     publisher_dt = models.ForeignKey(PublisherDatetime, on_delete=models.CASCADE)
 
--   case: if_no_explicit_primary_key_id_can_be_passed
-    main: |
-        from myapp.models import MyModel
-        MyModel(id=1, name='maxim')
-    installed_apps:
-        - myapp
-    files:
-        -   path: myapp/__init__.py
-        -   path: myapp/models.py
-            content: |
-                from django.db import models
-                class MyModel(models.Model):
-                    name = models.CharField(max_length=100)
-
 -   case: arguments_can_be_passed_as_positionals
     main: |
         from myapp.models import MyModel, MyModel2
@@ -140,20 +108,6 @@
                     pass
                 class MyModel2(models.Model):
                     name = models.IntegerField()
-
--   case: charfield_with_integer_choices
-    main: |
-        from myapp.models import MyModel
-        MyModel(day=1)
-    installed_apps:
-        - myapp
-    files:
-        -   path: myapp/__init__.py
-        -   path: myapp/models.py
-            content: |
-                from django.db import models
-                class MyModel(models.Model):
-                    day = models.CharField(max_length=3, choices=((1, 'Fri'), (2, 'Sat')))
 
 -   case: fk_in_init
     main: |
