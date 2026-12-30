@@ -55,3 +55,8 @@ def subquery_output_field(rows: QuerySet[Model]) -> None:
 
     expect_subquery(latest_id())
     assert_type(latest_id().output_field, IntegerField)
+
+
+ordering = F("name").desc()
+if isinstance(ordering.expression, F):
+    assert_type(ordering.expression.name, str)
