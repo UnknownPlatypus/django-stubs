@@ -18,7 +18,7 @@ class GeneratedField(models.Field[Any, Any]):
     db_returning: Literal[True]
     _query: Query | None
     expression: Q | F | Expression
-    output_field: models.Field | None
+    output_field: models.Field
     db_persist: bool
 
     def __init__(

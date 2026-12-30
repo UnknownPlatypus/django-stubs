@@ -181,6 +181,10 @@ django.http.multipartparser.MultiPartParser.boundary_re
 # but is required in the init, so we type it as str
 django.db.migrations.operations.models.AlterTogetherOptionOperation.option_name
 
+# GeneratedField.output_field is set as None,
+# but is required in the init, so we type it as Field
+django.db.models.fields.generated.GeneratedField.output_field
+
 # These are set to None in the base class but *must* be overridden
 # because they are required in the init, so we type them without the None option.
 django.contrib.gis.db.backends.spatialite.base.DatabaseWrapper.ops
