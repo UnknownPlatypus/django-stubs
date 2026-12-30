@@ -20,6 +20,8 @@ class ExclusionConstraint(CheckPostgresInstalledMixin, BaseConstraint):
     expressions: Sequence[tuple[str | Combinable, str]]
     index_type: str
     condition: Q | None
+    deferrable: Deferrable | None
+    include: tuple[str, ...]
     def __init__(
         self,
         *,
